@@ -1,5 +1,11 @@
 import SiteChrome from "@/components/SiteChrome";
+import SiteSplash from "@/components/SiteSplash";
 
 export default function SiteLayout({ children }) {
-  return <SiteChrome>{children}</SiteChrome>;
+  return (
+    <>
+      <SiteSplash />
+      <SiteChrome>{children}</SiteChrome>
+    </>
+  );
 }

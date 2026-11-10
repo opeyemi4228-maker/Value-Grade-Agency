@@ -12,7 +12,7 @@ import Button from "@/components/Button";
 import Reveal from "@/components/Reveal";
 import { problems, services as serviceList } from "@/lib/content";
 import { proposalUrl, site } from "@/lib/site";
-import { pageMeta } from "@/lib/seo";
+import { pageMeta, jsonLdHtml } from "@/lib/seo";
 
 // Layout follows usegrade.com's flow (split hero, card strip, tabbed walkthrough, product cards,
 // carousel, feature grid, centred CTA), filled with the brief's §8 sections and VGA's own identity:
@@ -120,7 +120,7 @@ export default function HomePage() {
       </Section>
 
       <FinalCTA />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(servicesJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(servicesJsonLd) }} />
     </>
   );
 }

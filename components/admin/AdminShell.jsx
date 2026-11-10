@@ -18,6 +18,7 @@ import {
   Settings,
   Sparkles,
   UserCog,
+  Wallet,
   X,
 } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
@@ -31,6 +32,7 @@ const NAV = [
   { href: "/admin/creators", label: "Creator applications", icon: Sparkles, badge: "creators" },
   { href: "/admin/subscribers", label: "Subscribers", icon: MailPlus },
   { href: "/admin/accounts", label: "Portal accounts", icon: UserCog },
+  { href: "/admin/wallets", label: "Wallets", icon: Wallet },
 ];
 const NAV_BOTTOM = [{ href: "/admin/settings", label: "Settings", icon: Settings }];
 

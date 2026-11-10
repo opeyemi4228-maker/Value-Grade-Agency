@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import Script from "next/script";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import clsx from "clsx";
@@ -279,9 +280,9 @@ export default function ContactForm({ initialIntent, initialEmail }) {
               <CalendarDays className="size-4" aria-hidden="true" /> Pick a time now
             </a>
           )}
-          <a href="/" className="inline-flex h-12 items-center gap-2 rounded-xl border border-forest/15 px-5 text-base font-medium text-forest transition-colors hover:border-forest">
+          <Link href="/" className="inline-flex h-12 items-center gap-2 rounded-xl border border-forest/15 px-5 text-base font-medium text-forest transition-colors hover:border-forest">
             Back to home
-          </a>
+          </Link>
         </div>
       </div>
     );
@@ -427,7 +428,7 @@ export default function ContactForm({ initialIntent, initialEmail }) {
           <p className="mt-2 font-medium text-forest/60">{brand ? "A few quick choices, then the details in your own words." : "Just a few lines is plenty."}</p>
           <div className="mt-8 grid gap-7">
             {brand && <Chips name="service" label="What do you need help with?" options={BRAND_SERVICES} error={err("service")} columns />}
-            {intent === "proposal" && <Chips name="campaignType" label="Campaign type" hint="Optional" options={CAMPAIGN_OPTIONS.filter((c) => c !== "Creator partnership")} error={err("campaignType")} />}
+            {brand && <Chips name="campaignType" label="Campaign type" hint="Optional" options={CAMPAIGN_OPTIONS.filter((c) => c !== "Creator partnership")} error={err("campaignType")} />}
             {brand && <Chips name="budget" label="Estimated budget" hint="Optional" options={BUDGET_OPTIONS} error={err("budget")} />}
             {creator && (
               <>

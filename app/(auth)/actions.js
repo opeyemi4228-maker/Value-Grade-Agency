@@ -1,25 +1,21 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { one, query } from "@/lib/db";
 import { burnTime, hashPassword, verifyPassword } from "@/lib/auth/crypto";
 import { createSession, destroyAllSessions, destroySession, getUser, requireUser } from "@/lib/auth/session";
 import { consumeToken, issueToken, sendTokenEmail } from "@/lib/auth/tokens";
 import { demoLoginEnabled, ensureDemoAccount, isDemoEmail, prepareDemoLogin } from "@/lib/auth/demo";
-import { clean, isEmail, rateLimited, sendMail } from "@/lib/forms";
+import { clean, isEmail, sendMail } from "@/lib/forms";
+import { rateLimited, requestIp } from "@/lib/ratelimit";
+import { safeRedirect } from "@/lib/url";
 
 const MIN_PASSWORD = 10;
 
-async function ip() {
-  const h = await headers();
-  return h.get("cf-connecting-ip") || h.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
-}
+const ip = requestIp;
 
-function safeNext(value) {
-  const v = typeof value === "string" ? value : "";
-  return v.startsWith("/") && !v.startsWith("//") && !v.startsWith("/\\") ? v : "/dashboard";
-}
+const safeNext = (value) => safeRedirect(value, "/dashboard");
 
 function passwordProblem(pw) {
   if (pw.length < MIN_PASSWORD) return `Use at least ${MIN_PASSWORD} characters.`;
@@ -30,7 +26,7 @@ function passwordProblem(pw) {
 
 export async function signUp(_prev, form) {
   if (form.get("company_website")) return { ok: true }; // honeypot
-  if (rateLimited(`signup:${await ip()}`, 5, 60 * 60_000)) return { error: "Too many attempts. Please try again later." };
+  if (await rateLimited(`signup:${await ip()}`, 5, 60 * 60_000)) return { error: "Too many attempts. Please try again later." };
 
   const type = form.get("type") === "creator" ? "creator" : "client";
   const name = clean(form.get("name"), 120);
@@ -48,15 +44,16 @@ export async function signUp(_prev, form) {
   if (form.get("terms") !== "on") errors.terms = "Please accept the terms and privacy policy.";
   if (Object.keys(errors).length) return { errors, values };
 
-  if (await one("SELECT 1 FROM users WHERE email = $1", [email])) {
-    return { errors: { email: "An account with this email already exists. Log in or reset your password." }, values };
-  }
+  const taken = { errors: { email: "An account with this email already exists. Log in or reset your password." }, values };
+  if (await one("SELECT 1 FROM users WHERE email = $1", [email])) return taken;
 
+  // ON CONFLICT covers two sign-ups for the same email racing each other.
   const user = await one(
     `INSERT INTO users (email, password_hash, name, company, type) VALUES ($1, $2, $3, $4, $5)
-     RETURNING id`,
+     ON CONFLICT (email) DO NOTHING RETURNING id`,
     [email, await hashPassword(password), name, company || null, type],
   );
+  if (!user) return taken;
   const token = await issueToken(user.id, "verify");
   await sendTokenEmail({ to: email, name, kind: "verify", token });
   // Let VGA know someone is waiting to be linked.
@@ -75,7 +72,9 @@ export async function logIn(_prev, form) {
   const password = String(form.get("password") || "");
   const next = safeNext(form.get("next"));
   const addr = await ip();
-  if (rateLimited(`login:${addr}`, 10, 10 * 60_000) || rateLimited(`login:${email}`, 8, 10 * 60_000)) {
+  // Per IP and per account, so one attacker can't try many passwords on one email from many IPs.
+  const [byIp, byEmail] = await Promise.all([rateLimited(`login:${addr}`, 10, 10 * 60_000), rateLimited(`login:${email}`, 8, 10 * 60_000)]);
+  if (byIp || byEmail) {
     return { error: "Too many attempts. Please wait a few minutes and try again.", email };
   }
   // Demo accounts have published passwords, so they only work while demo login is enabled.
@@ -110,13 +109,15 @@ export async function logOut() {
 export async function requestPasswordReset(_prev, form) {
   const email = clean(form.get("email"), 254).toLowerCase();
   if (!isEmail(email)) return { error: "Please enter a valid email address.", email };
-  if (rateLimited(`reset:${await ip()}`, 5, 30 * 60_000)) return { error: "Too many attempts. Please try again later.", email };
-  const user = await one("SELECT id, name FROM users WHERE email = $1 AND status <> 'disabled'", [email]);
-  if (user) {
+  if ((await rateLimited(`reset:${await ip()}`, 5, 30 * 60_000)) || (await rateLimited(`reset:${email}`, 3, 30 * 60_000))) return { error: "Too many attempts. Please try again later.", email };
+  // Same answer, in the same time, either way: the lookup and email happen after the response,
+  // so neither the message nor its timing reveals whether an account exists.
+  after(async () => {
+    const user = await one("SELECT id, name FROM users WHERE email = $1 AND status <> 'disabled'", [email]);
+    if (!user) return;
     const token = await issueToken(user.id, "reset");
     await sendTokenEmail({ to: email, name: user.name, kind: "reset", token });
-  }
-  // Same answer either way, so the form can't be used to discover accounts.
+  });
   return { sent: true, email };
 }
 
@@ -149,7 +150,7 @@ export async function verifyEmail(_prev, form) {
 export async function resendVerification() {
   const user = await requireUser();
   if (user.email_verified_at) return { ok: true };
-  if (rateLimited(`resend:${user.id}`, 3, 30 * 60_000)) return { error: "Please wait a little before requesting another email." };
+  if (await rateLimited(`resend:${user.id}`, 3, 30 * 60_000)) return { error: "Please wait a little before requesting another email." };
   const token = await issueToken(user.id, "verify");
   await sendTokenEmail({ to: user.email, name: user.name, kind: "verify", token });
   return { ok: true, message: `We sent a new link to ${user.email}.` };
@@ -157,6 +158,7 @@ export async function resendVerification() {
 
 export async function updateProfile(_prev, form) {
   const user = await requireUser();
+  if (await rateLimited(`profile:${user.id}`, 20, 10 * 60_000)) return { error: "Too many changes. Please wait a moment." };
   const name = clean(form.get("name"), 120);
   const company = clean(form.get("company"), 160);
   if (name.length < 2) return { errors: { name: "Please enter your full name." } };
@@ -167,12 +169,15 @@ export async function updateProfile(_prev, form) {
 
 export async function changePassword(_prev, form) {
   const user = await requireUser();
+  if (await rateLimited(`pw:${user.id}`, 5, 15 * 60_000)) return { errors: { current: "Too many attempts. Please wait 15 minutes." } };
   const current = String(form.get("current") || "");
   const next = String(form.get("password") || "");
   const row = await one("SELECT password_hash FROM users WHERE id = $1", [user.id]);
   if (!(await verifyPassword(current, row.password_hash))) return { errors: { current: "That's not your current password." } };
   const pwErr = passwordProblem(next);
   if (pwErr) return { errors: { password: pwErr } };
+  if (next !== String(form.get("confirm") || "")) return { errors: { confirm: "Passwords don't match." } };
+  if (next === current) return { errors: { password: "Choose a password different from your current one." } };
   await query("UPDATE users SET password_hash = $2, updated_at = now() WHERE id = $1", [user.id, await hashPassword(next)]);
   await destroyAllSessions(user.id);
   await createSession(user.id);

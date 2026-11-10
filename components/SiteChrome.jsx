@@ -4,7 +4,7 @@ import MobileCTA from "@/components/MobileCTA";
 import Analytics from "@/components/Analytics";
 import CookieConsent from "@/components/CookieConsent";
 import HelpNudge from "@/components/HelpNudge";
-import { siteJsonLd } from "@/lib/seo";
+import { siteJsonLd, jsonLdHtml } from "@/lib/seo";
 
 
 // Header, footer and site-wide widgets for the public pages. Also used by the root 404,
@@ -22,7 +22,7 @@ export default function SiteChrome({ children }) {
       <HelpNudge />
       <CookieConsent />
       <Analytics />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd()) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(siteJsonLd()) }} />
     </>
   );
 }

@@ -6,6 +6,13 @@ import { NextResponse } from "next/server";
 export function proxy(request) {
   const { pathname, search } = request.nextUrl;
 
+  // A malformed escape (e.g. /dashboard/campaigns/%E0%A4%A) would otherwise crash routing with a 500.
+  try {
+    decodeURIComponent(pathname);
+  } catch {
+    return new NextResponse("Bad request", { status: 400 });
+  }
+
   if (pathname.startsWith("/dashboard")) {
     if (request.cookies.has("vga_session")) return NextResponse.next();
     const url = request.nextUrl.clone();

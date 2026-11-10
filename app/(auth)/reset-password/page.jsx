@@ -5,6 +5,8 @@ import { ResetForm } from "@/components/auth/AuthForms";
 export const metadata = {
   title: "Set a new password",
   robots: { index: false, follow: false },
+  // The URL carries a one-time token: never send it to another site in the Referer header.
+  referrer: "no-referrer",
 };
 
 export default async function ResetPasswordPage({ searchParams }) {

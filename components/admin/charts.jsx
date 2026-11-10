@@ -37,7 +37,9 @@ function niceMax(v) {
 
 function SrTable({ caption, head, rows }) {
   return (
-    <table className="sr-only">
+    // sr-only on a wrapper: tables ignore the 1px height and would stretch the page.
+    <div className="sr-only">
+    <table>
       <caption>{caption}</caption>
       <thead>
         <tr>
@@ -58,6 +60,7 @@ function SrTable({ caption, head, rows }) {
         ))}
       </tbody>
     </table>
+    </div>
   );
 }
 

@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* Help widget layout: "pop" = enough room for a floating panel; everything else gets a bottom
+   sheet (phones in portrait, and short screens such as phones in landscape). Keep in sync with
+   POP_QUERY in components/HelpNudge.jsx. */
+@custom-variant pop (@media (min-width: 640px) and (min-height: 600px));
+@custom-variant short (@media (max-height: 520px));
+
 @theme {
   --color-forest: #002f1f;
   --color-ink: #011c13;
@@ -185,6 +191,47 @@
   background-clip: text;
   color: transparent;
   filter: drop-shadow(0 0 28px rgb(255 106 0 / 0.35));
+}
+
+/* ---- VGA loading mark (components/LoadingMark.jsx) --------------------------------
+   One ~1.2s sequence: V rises, G ring draws, ticks light up, needle sweeps to its reading,
+   A rises and its triangle grows. --loop keeps the needle gently reading afterwards. */
+.vga-mark .vga-v { animation: vga-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.vga-mark .vga-ring { stroke-dasharray: 1; animation: vga-draw 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.12s both; }
+.vga-mark .vga-arc-reveal { stroke-dasharray: 1; animation: vga-draw 0.5s steps(6, end) 0.55s both; }
+.vga-mark .vga-needle {
+  transform-box: view-box;
+  transform-origin: 60.5px 34px;
+  animation: vga-sweep 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.45s both;
+}
+.vga-mark--loop .vga-needle {
+  animation: vga-sweep 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.45s both, vga-read 2.4s ease-in-out 1.4s infinite;
+}
+.vga-mark .vga-a { animation: vga-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both; }
+.vga-mark .vga-tri {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: vga-grow 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.75s both;
+}
+.vga-wordmark { animation: vga-fade 0.6s ease 0.8s both; }
+.vga-loadbar > span { animation: vga-run 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.9s infinite; transform: translateX(-100%); }
+
+@keyframes vga-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes vga-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes vga-sweep { from { transform: rotate(-80deg); opacity: 0; } 25% { opacity: 1; } to { transform: rotate(0deg); opacity: 1; } }
+@keyframes vga-read { 0%, 100% { transform: rotate(0deg); } 35% { transform: rotate(-14deg); } 65% { transform: rotate(5deg); } }
+@keyframes vga-grow { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes vga-fade { from { opacity: 0; letter-spacing: 0.5em; } to { opacity: 1; letter-spacing: 0.32em; } }
+@keyframes vga-run { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+
+/* First-visit splash on the public site (components/SiteSplash.jsx). */
+.vga-splash { transition: opacity 0.5s ease, visibility 0.5s; }
+.vga-splash[data-state="done"] { opacity: 0; visibility: hidden; pointer-events: none; }
+html.vga-splash-seen .vga-splash { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vga-mark *, .vga-wordmark, .vga-loadbar > span { animation: none !important; }
+  .vga-mark .vga-ring, .vga-mark .vga-arc-reveal { stroke-dashoffset: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

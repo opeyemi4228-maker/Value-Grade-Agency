@@ -1,28 +1,33 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BadgeCheck, Eye, Heart, MessageCircle, Share2, Users } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Eye, Heart, MessageCircle, Radar, Send, Share2, Users, Zap } from "lucide-react";
 import { requirePortal } from "../../guard";
 import * as grade from "@/lib/grade/client";
-import { compact, date, money, ownsCampaign } from "@/lib/portal";
-import { Badge, Card, GradeUnavailable, PageTitle, Stat, Table } from "@/components/portal/ui";
-import { AreaChart } from "@/components/portal/charts";
+import { compact, date, filterHref, money, ownsCampaign, performance, readFilters } from "@/lib/portal";
+import AnalyticsFilters, { PLATFORM_LABEL } from "@/components/portal/AnalyticsFilters";
+import { Badge, ButtonLink, Card, GradeUnavailable, PageTitle, RangePicker, Stat, Table } from "@/components/portal/ui";
+import { AddCreatorsForm, CampaignLifecycle, TrackForm } from "@/components/portal/Workspace";
+import PerformancePanel from "@/components/portal/PerformancePanel";
 
 export const metadata = { title: "Campaign" };
 
-export default async function CampaignPage({ params }) {
+export default async function CampaignPage({ params, searchParams }) {
   const user = await requirePortal("client");
   const { id } = await params;
-  const campaignId = decodeURIComponent(id);
+  let campaignId;
+  try {
+    campaignId = decodeURIComponent(id);
+  } catch {
+    notFound(); // malformed URL escape
+  }
+  const filters = readFilters(await searchParams, []);
+  const { days } = filters;
+  const path = `/dashboard/campaigns/${encodeURIComponent(campaignId)}`;
   if (!ownsCampaign(user, campaignId)) notFound();
 
-  let detail, creators, series, top;
+  let detail, creators, perf;
   try {
-    [detail, { creators }, series, top] = await Promise.all([
-      grade.getCampaign(campaignId),
-      grade.listCampaignCreators(campaignId),
-      grade.analyticsSeries([campaignId], { metric: "views", days: 30 }).catch(() => null),
-      grade.analyticsTop([campaignId], { metric: "views", days: 30, limit: 5 }).catch(() => null),
-    ]);
+    [detail, { creators }, perf] = await Promise.all([grade.getCampaign(campaignId), grade.listCampaignCreators(campaignId), performance([campaignId], { days, platform: filters.platform })]);
   } catch (err) {
     if (err.status === 404) notFound();
     console.error("[portal] campaign", err);
@@ -30,6 +35,8 @@ export default async function CampaignPage({ params }) {
   }
   if (!detail) notFound();
   const { campaign: c, analytics: a } = detail;
+  const completed = c.campaignStatus === "COMPLETED";
+  const created = (await searchParams).created === "1";
   const pending = creators.reduce((t, cr) => t + (cr.pendingValue || 0), 0);
   const currency = creators.find((cr) => cr.currency)?.currency || "USD";
 
@@ -37,24 +44,36 @@ export default async function CampaignPage({ params }) {
     <>
       <Link href="/dashboard/campaigns" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-forest/55 hover:text-forest"><ArrowLeft className="size-4" aria-hidden="true" /> All campaigns</Link>
       <div className="mt-4">
-        <PageTitle title={c.campaignName} intro={`${date(c.startDate)} – ${c.endDate ? date(c.endDate) : "ongoing"}${c.campaignDescription ? ` · ${c.campaignDescription}` : ""}`} action={<Badge status={c.campaignStatus} />} />
+        <PageTitle title={c.campaignName} intro={`${date(c.startDate)} – ${c.endDate ? date(c.endDate) : "ongoing"}${c.campaignDescription ? ` · ${c.campaignDescription}` : ""}`} action={<div className="flex items-center gap-3"><Badge status={c.campaignStatus} /><RangePicker value={days} hrefs={Object.fromEntries([7, 30, 90].map((d) => [d, filterHref(path, filters, { range: d })]))} /></div>} />
       </div>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      {created && <p role="status" className="mt-6 rounded-xl bg-emerald-50 px-4 py-3 text-[13.5px] font-semibold text-emerald-800">Campaign created. Next, add creators and start tracking their posts.</p>}
+      <div className="mt-6 flex flex-wrap gap-2">
+        {user.can_pay && !completed && <ButtonLink href={`/dashboard/payouts?campaign=${encodeURIComponent(campaignId)}`} variant="orange"><Send className="size-4" aria-hidden="true" /> Pay creators</ButtonLink>}
+        {user.can_pay && !completed && <ButtonLink href={`/dashboard/quick-pay?campaign=${encodeURIComponent(campaignId)}`} variant="light"><Zap className="size-4" aria-hidden="true" /> Quick pay</ButtonLink>}
+        <ButtonLink href={`/dashboard/tracking?campaign=${encodeURIComponent(campaignId)}`} variant="light"><Radar className="size-4" aria-hidden="true" /> Tracked posts</ButtonLink>
+        {user.can_edit && <div className="ml-auto"><CampaignLifecycle campaignId={campaignId} completed={completed} /></div>}
+      </div>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <Stat dark label="Pending pay" value={money(pending, currency)} hint="Earned, not yet paid" />
         <Stat icon={Users} label="Creators" value={a?.totalCreators ?? creators.length} />
         <Stat icon={Eye} label="Views" value={compact(a?.totalViews)} />
         <Stat icon={Heart} label="Likes" value={compact(a?.totalLikes)} />
         <Stat icon={MessageCircle} label="Comments" value={compact(a?.totalComments)} hint={<span className="inline-flex items-center gap-1"><Share2 className="size-3" /> {compact(a?.totalShares)} shares</span>} />
       </div>
-      {series && (
-        <div className="mt-6 grid gap-6 xl:grid-cols-[1.65fr_1fr]">
-          <Card title="Views per day" subtitle="Last 30 days" divided={false}>
-            <AreaChart points={series} label={`${c.campaignName}: views per day, last 30 days`} />
-          </Card>
-          <Card title="Top posts" subtitle="By views, last 30 days" padded={false}>
-            {top?.length ? (
+      <div className="mt-8"><AnalyticsFilters path={path} filters={filters} showScope={false} /></div>
+      {perf.reported && (
+        <div className="mt-4 grid gap-6">
+          <PerformancePanel
+            metrics={perf.metrics}
+            days={days}
+            title={filters.platform ? `Performance on ${PLATFORM_LABEL[filters.platform]}` : "Performance"}
+            subtitle={`This campaign · last ${days} days vs the ${days} before`}
+            csvName={`vga-${campaignId}`}
+          />
+          <Card title="Top posts" subtitle={`By views, last ${days} days`} padded={false}>
+            {perf.top?.length ? (
               <ol className="divide-y divide-forest/[0.05]">
-                {top.map((p, i) => (
+                {perf.top.map((p, i) => (
                   <li key={p.id} className="flex items-center gap-3 px-5 py-3.5">
                     <span className="w-4 shrink-0 text-[12px] font-semibold text-forest/35 tabular-nums">{i + 1}</span>
                     <span className="min-w-0 flex-1">
@@ -90,6 +109,12 @@ export default async function CampaignPage({ params }) {
             ))}
           </Table>
         </Card>
+        {user.can_edit && !completed && (
+          <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            <Card title="Add creators" subtitle="By email, one or many"><AddCreatorsForm campaignId={campaignId} /></Card>
+            <Card title="Track a post or account" subtitle="Grade collects views, likes and comments automatically"><TrackForm campaigns={[{ id: campaignId, name: c.campaignName }]} defaultCampaign={campaignId} /></Card>
+          </div>
+        )}
         <p className="mt-3 text-[12px] font-medium text-forest/45">Figures are tracked by Grade and refreshed regularly. Amounts become payable once VGA verifies the work and you approve the payout.</p>
       </div>
     </>

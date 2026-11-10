@@ -3,6 +3,7 @@ import { Card, PageHeader, btn } from "@/components/admin/ui";
 import { fmtNum } from "@/components/admin/format";
 import { requireAdmin } from "@/lib/admin/auth";
 import { getDb, storageStatus } from "@/lib/admin/store";
+import { outboxStatus } from "@/lib/outbox";
 import { clearSample, logout, seedSample } from "../../actions";
 
 export const metadata = { title: "Settings" };
@@ -28,7 +29,7 @@ export default async function SettingsPage() {
   await requireAdmin();
   const env = process.env;
   const storage = await storageStatus();
-  const db = await getDb();
+  const [db, outbox] = await Promise.all([getDb(), outboxStatus().catch(() => ({}))]);
   const sampleCount = db.enquiries.filter((e) => e.sample).length + db.subscribers.filter((s) => s.sample).length;
   const prod = env.NODE_ENV === "production";
 
@@ -50,6 +51,18 @@ export default async function SettingsPage() {
               warn={prod}
               title="Email notifications (Resend)"
               detail={env.RESEND_API_KEY ? <>Sending to {code(env.FORMS_TO_EMAIL || "—")}</> : <>Add {code("RESEND_API_KEY")}, {code("FORMS_TO_EMAIL")} and {code("FORMS_FROM_EMAIL")}.</>}
+            />
+            <Row
+              ok={!outbox.failed && !(outbox.pending > 5)}
+              warn
+              title="Email delivery (last 7 days)"
+              detail={<>Retried automatically if Resend fails. {outbox.pending ? `${outbox.pending} waiting to retry. ` : ""}{outbox.failed ? `${outbox.failed} gave up after repeated failures: check the Resend dashboard. ` : ""}{!outbox.pending && !outbox.failed ? "Nothing queued." : ""}</>}
+            />
+            <Row
+              ok={Boolean(env.CRON_SECRET)}
+              warn={prod}
+              title="Scheduled jobs"
+              detail={env.CRON_SECRET ? <>{code("/api/cron/run")} is protected and runs email retries, payment checks and cleanup.</> : <>Set {code("CRON_SECRET")} so the scheduler can run {code("/api/cron/run")}. Until then, jobs run after normal traffic.</>}
             />
             <Row ok={Boolean(env.NEXT_PUBLIC_GA_ID)} title="Google Analytics 4" detail={env.NEXT_PUBLIC_GA_ID ? <>Measurement ID {code(env.NEXT_PUBLIC_GA_ID)}. Loads only after cookie consent.</> : <>Set {code("NEXT_PUBLIC_GA_ID")} to enable.</>} />
             <Row ok={Boolean(env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY)} title="Spam protection (Turnstile)" detail={env.TURNSTILE_SECRET_KEY ? "Active on all forms, plus honeypot and rate limiting." : "Honeypot and rate limiting are active. Add Turnstile keys for stronger protection."} />

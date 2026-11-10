@@ -17,11 +17,11 @@ const badges = [
 
 const platforms = ["Instagram", "TikTok", "YouTube", "X", "Facebook", "LinkedIn"];
 
-// Process promises, not performance figures: no numbers are published until VGA approves them (brief §13).
+// Process promises, not figures: no numbers are published until VGA approves them (brief §13).
 const stats = [
-  { value: "100%", label: "Creators KYC-checked" },
-  { value: "1", label: "Invoice per campaign" },
-  { value: "0", label: "Payouts without proof" },
+  { value: "Every", label: "Creator KYC-checked" },
+  { value: "One", label: "Invoice per campaign" },
+  { value: "No", label: "Payouts without proof" },
 ];
 
 export default function Hero() {

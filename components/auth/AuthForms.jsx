@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { ArrowRight, Building2, Eye, EyeOff, Loader2, Sparkles } from "lucide-react";
@@ -189,7 +189,19 @@ export function ForgotForm() {
   );
 }
 
+// The one-time token arrives in the link's query string. Once it's in the form, drop it from the
+// address bar so it doesn't linger in history or get reported to analytics as part of the page URL.
+function useScrubTokenFromUrl() {
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("token")) return;
+    url.searchParams.delete("token");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  }, []);
+}
+
 export function ResetForm({ token }) {
+  useScrubTokenFromUrl();
   const [state, action, pending] = useActionState(resetPassword, {});
   const e = state.errors || {};
   return (
@@ -208,6 +220,7 @@ export function ResetForm({ token }) {
 }
 
 export function VerifyForm({ token }) {
+  useScrubTokenFromUrl();
   const [state, action, pending] = useActionState(verifyEmail, {});
   return (
     <form action={action} className="space-y-5">

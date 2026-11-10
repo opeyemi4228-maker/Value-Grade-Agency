@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { FolderKanban } from "lucide-react";
+import { FolderKanban, Plus } from "lucide-react";
 import { requirePortal } from "../guard";
 import { clientCampaigns, compact, date } from "@/lib/portal";
-import { Badge, Card, Empty, GradeUnavailable, PageTitle, Table } from "@/components/portal/ui";
+import { Badge, ButtonLink, Card, Empty, GradeUnavailable, PageTitle, Table } from "@/components/portal/ui";
 
 export const metadata = { title: "Campaigns" };
 
@@ -17,7 +17,11 @@ export default async function CampaignsPage() {
   }
   return (
     <>
-      <PageTitle title="Campaigns" intro="Live numbers from every campaign VGA runs for you." />
+      <PageTitle
+        title="Campaigns"
+        intro={user.is_staff ? "Every campaign in VGA's Grade account." : "Live numbers from every campaign VGA runs for you."}
+        action={user.can_edit && <ButtonLink href="/dashboard/campaigns/new" variant="orange"><Plus className="size-4" aria-hidden="true" /> New campaign</ButtonLink>}
+      />
       <div className="mt-8">
         <Card padded={false}>
           {campaigns.length ? (
@@ -37,7 +41,7 @@ export default async function CampaignsPage() {
               ))}
             </Table>
           ) : (
-            <Empty icon={FolderKanban} title="No campaigns linked yet" body="Your VGA campaign lead links campaigns to your account as they go live." />
+            <Empty icon={FolderKanban} title="No campaigns yet" body={user.can_edit ? "Create your first campaign, then add creators and start tracking." : "Your VGA campaign lead links campaigns to your account as they go live."} action={user.can_edit && <ButtonLink href="/dashboard/campaigns/new">Create a campaign</ButtonLink>} />
           )}
         </Card>
       </div>

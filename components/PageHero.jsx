@@ -5,6 +5,7 @@ import Reveal from "./Reveal";
 import Eyebrow from "./Eyebrow";
 import { highlight, plain } from "./Headline";
 import { bookingUrl, proposalUrl, site } from "@/lib/site";
+import { jsonLdHtml } from "@/lib/seo";
 
 // Inner-page hero in the homepage's light, product-led style: copy on the left, and the page's
 // product card (`aside`) on a deep-green stage on the right. Breadcrumb data is emitted as JSON-LD.
@@ -70,7 +71,7 @@ export default function PageHero({ eyebrow, title, intro, crumb, aside, ctas = t
           </Reveal>
         )}
       </div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumb) }} />
     </section>
   );
 }

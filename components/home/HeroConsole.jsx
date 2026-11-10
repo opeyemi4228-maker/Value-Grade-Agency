@@ -6,8 +6,8 @@ import clsx from "clsx";
 import { ArrowRight, BadgeCheck, Check, ShieldCheck, TrendingUp } from "lucide-react";
 
 // Hero product panel: a deep-green stage with the VGA gauge motif (from the logo) and a few large
-// floating cards. Covers the brief's dashboard ideas: verified creators, approved payouts,
-// conversion tracking and compliance status. Fictional creators, placeholder figures (brief §13).
+// floating cards. Covers the brief's §8 dashboard cards: verified creators, campaign reach, approved
+// payouts, conversion tracking, compliance status and ROI report. Fictional creators, placeholder figures (brief §13).
 // TODO(VGA): confirm the countries / payout methods shown before launch.
 const ease = [0.22, 1, 0.36, 1];
 
@@ -71,7 +71,7 @@ export default function HeroConsole() {
   return (
     <div
       role="img"
-      aria-label="Illustrative VGA dashboard: three verified creators paid in naira, cedis and shillings, a ₦2,143,000 approved payout batch, conversion tracking and compliance status"
+      aria-label="Illustrative VGA dashboard: three verified creators paid in naira, cedis and shillings, campaign reach, a ₦2,143,000 approved payout batch, conversion tracking, compliance status and a ready ROI report"
       className="relative aspect-[1/1.2] w-full overflow-hidden rounded-3xl bg-gradient-to-b from-emerald via-forest to-ink sm:aspect-[1.08/1]"
     >
       <div aria-hidden="true" className="absolute inset-0">
@@ -99,27 +99,31 @@ export default function HeroConsole() {
 
         {/* Small KPI chips */}
         <motion.div {...pop(3)} className="absolute top-[8%] left-[5%] hidden items-center gap-2 rounded-full border border-soft/15 bg-ink/50 px-3 py-1.5 text-[11px] font-semibold text-soft/85 backdrop-blur sm:flex">
-          <TrendingUp className="size-3.5 text-orange" /> 3,412 verified sign-ups
+          <TrendingUp className="size-3.5 text-orange" /> Conversion tracking · 3,412 sign-ups
         </motion.div>
         <motion.div {...pop(4)} className="absolute top-[26%] right-[5%] hidden items-center gap-2 rounded-full border border-soft/15 bg-ink/50 px-3 py-1.5 text-[11px] font-semibold text-soft/85 backdrop-blur 2xl:flex">
-          <ShieldCheck className="size-3.5 text-orange" /> KYC complete
+          <ShieldCheck className="size-3.5 text-orange" /> Compliance status · KYC complete
         </motion.div>
 
         {/* Approved payout card */}
         <motion.div {...pop(5)} className={clsx(card, "absolute inset-x-[5%] bottom-[5%] p-4 sm:p-5")}>
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-[11px] font-semibold text-forest/50">Total payout · Q4 Launch</p>
+              <p className="text-[11px] font-semibold text-forest/50">Approved payouts · Q4 Launch</p>
               <p className="mt-1 text-2xl font-bold tracking-[-0.03em] tabular-nums md:text-[1.75rem]">
                 ₦2,143,000<span className="text-base text-forest/35">.00</span>
               </p>
             </div>
             <dl className="hidden shrink-0 rounded-xl bg-cream px-3 py-2 text-[10.5px] sm:block">
               <div className="flex justify-between gap-6"><dt className="text-forest/50">Recipients</dt><dd className="font-bold">12 creators</dd></div>
-              <div className="mt-1 flex justify-between gap-6"><dt className="text-forest/50">Verified</dt><dd className="font-bold">12 of 12</dd></div>
+              <div className="mt-1 flex justify-between gap-6"><dt className="text-forest/50">Verified creators</dt><dd className="font-bold">12 of 12</dd></div>
             </dl>
           </div>
-          <div className={clsx("mt-4 flex h-11 items-center justify-center gap-2 rounded-xl text-[13.5px] font-bold transition-colors duration-500", paid ? "bg-forest text-soft" : "bg-orange text-ink")}>
+          <dl className="mt-3 grid grid-cols-2 gap-2 text-[10.5px]">
+            <div className="rounded-lg bg-cream px-2.5 py-1.5"><dt className="text-forest/50">Campaign reach</dt><dd className="font-bold tabular-nums">1.2M views</dd></div>
+            <div className="rounded-lg bg-cream px-2.5 py-1.5"><dt className="text-forest/50">ROI report</dt><dd className="font-bold">Ready to share</dd></div>
+          </dl>
+          <div className={clsx("mt-3 flex h-11 items-center justify-center gap-2 rounded-xl text-[13.5px] font-bold transition-colors duration-500", paid ? "bg-forest text-soft" : "bg-orange text-ink")}>
             {paid ? (
               <>
                 <Check className="size-4 text-orange" strokeWidth={3} /> Paid · receipts filed

@@ -37,7 +37,27 @@ export default function AccountEditor({ account, campaigns }) {
             <input name="extraCampaigns" defaultValue={unknownLinked.join(", ")} className={`${input} mt-1`} />
           </label>
         </fieldset>
-      ) : (
+      ) : null}
+
+      {account.type === "client" && (
+        <fieldset className="rounded-lg border border-line p-3">
+          <legend className="px-1 text-[12.5px] font-bold text-forest">Workspace permissions</legend>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {[
+              ["canEdit", account.can_edit, "Create & edit campaigns", "New campaigns, add creators, track posts"],
+              ["canPay", account.can_pay, "Send payments", "Quick pay and payouts, from their VGA balance"],
+              ["isStaff", account.is_staff, "VGA staff", "All campaigns and VGA's wallet. Only for VGA team members."],
+            ].map(([name, on, label, hint]) => (
+              <label key={name} className="flex items-start gap-2 rounded-md px-2 py-1.5 text-[13px] text-forest hover:bg-soft">
+                <input type="checkbox" name={name} defaultChecked={on} className="mt-0.5 size-4 accent-[#002F1F]" />
+                <span><span className="block font-semibold">{label}</span><span className="block text-[11.5px] text-forest/50">{hint}</span></span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
+      {account.type === "client" ? null : (
         <label className="block text-[12.5px] font-bold text-forest">Grade email (where VGA pays this creator)
           <input name="gradeEmail" type="email" defaultValue={account.grade_email || ""} placeholder={account.email} className={`${input} mt-1`} />
           <span className="mt-1 block text-[11.5px] font-normal text-forest/50">Leave blank to use their login email ({account.email}).</span>

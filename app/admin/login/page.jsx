@@ -59,7 +59,7 @@ export default async function LoginPage({ searchParams }) {
               </p>
             </div>
           )}
-          <p className="mt-10 text-xs text-forest/45">Restricted area. Access is logged per session.</p>
+          <p className="mt-10 text-xs text-forest/45">Restricted area. Sign-ins are recorded in the activity log.</p>
         </div>
       </div>
     </div>

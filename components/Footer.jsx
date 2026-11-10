@@ -112,16 +112,20 @@ export default function Footer() {
                   <Mail className="size-4 text-orange" aria-hidden="true" /> {site.email}
                 </a>
               </li>
-              <li>
-                <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-2 transition-colors hover:text-soft">
-                  <Phone className="size-4 text-orange" aria-hidden="true" /> {site.phone}
-                </a>
-              </li>
-              <li>
-                <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 transition-colors hover:text-soft">
-                  <MessageCircle className="size-4 text-orange" aria-hidden="true" /> WhatsApp
-                </a>
-              </li>
+              {site.phone && (
+                <li>
+                  <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-2 transition-colors hover:text-soft">
+                    <Phone className="size-4 text-orange" aria-hidden="true" /> {site.phone}
+                  </a>
+                </li>
+              )}
+              {site.whatsapp && (
+                <li>
+                  <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 transition-colors hover:text-soft">
+                    <MessageCircle className="size-4 text-orange" aria-hidden="true" /> WhatsApp
+                  </a>
+                </li>
+              )}
               <li className="inline-flex items-center gap-2">
                 <MapPin className="size-4 text-orange" aria-hidden="true" /> {site.address}
               </li>

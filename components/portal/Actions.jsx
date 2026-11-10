@@ -116,6 +116,10 @@ export function PasswordForm() {
         <input name="password" type="password" autoComplete="new-password" className={clsx(input, "mt-1.5")} />
         <span className={clsx("mt-1 block text-[12px]", e.password ? "text-red-700" : "font-medium text-forest/50")}>{e.password || "At least 10 characters, with letters and numbers or symbols."}</span>
       </label>
+      <label className="block text-[13px] font-semibold text-forest sm:col-span-2">Confirm new password
+        <input name="confirm" type="password" autoComplete="new-password" className={clsx(input, "mt-1.5")} />
+        {e.confirm && <span className="mt-1 block text-[12px] text-red-700">{e.confirm}</span>}
+      </label>
       <div className="flex items-center gap-3 sm:col-span-2">
         <button type="submit" disabled={pending} className="inline-flex h-10 items-center gap-2 rounded-xl bg-forest px-4 text-[13.5px] font-semibold text-soft hover:bg-orange hover:text-ink disabled:opacity-60">
           {pending && <Loader2 className="size-4 animate-spin" />} Change password

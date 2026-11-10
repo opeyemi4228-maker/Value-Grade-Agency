@@ -36,24 +36,30 @@ const shortDate = (iso) => new Intl.DateTimeFormat("en-GB", { day: "numeric", mo
 
 function HiddenTable({ caption, rows, fmt }) {
   return (
-    <table className="sr-only">
-      <caption>{caption}</caption>
-      <tbody>
-        {rows.map((r) => (
-          <tr key={r.label}><th scope="row">{r.label}</th><td>{fmt(r.value)}</td></tr>
-        ))}
-      </tbody>
-    </table>
+    // sr-only goes on a wrapper: tables ignore the 1px height, so a long hidden table would
+    // otherwise stretch the page with empty space.
+    <div className="sr-only">
+      <table>
+        <caption>{caption}</caption>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.label}><th scope="row">{r.label}</th><td>{fmt(r.value)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
 // Daily values over time. points: [{ date: "YYYY-MM-DD", value }]
-export function AreaChart({ points, label, format = "compact", height = 220 }) {
+// compare: optional earlier period, aligned day-for-day with `points`, drawn as a dashed line.
+export function AreaChart({ points, compare, label, format = "compact", height = 220 }) {
   const fmt = useMemo(() => formatter(format), [format]);
   const [active, setActive] = useState(null);
   const id = useId();
+  const cmp = compare && compare.length === points.length ? compare : null;
 
-  const max = Math.max(...points.map((p) => p.value), 0);
+  const max = Math.max(...points.map((p) => p.value), ...(cmp ? cmp.map((p) => p.value) : []), 0);
   const ticks = niceTicks(max);
   const top = ticks[ticks.length - 1] || 1;
   const n = points.length;
@@ -64,6 +70,7 @@ export function AreaChart({ points, label, format = "compact", height = 220 }) {
 
   const line = points.map((p, i) => `${i ? "L" : "M"}${x(i)},${y(p.value)}`).join(" ");
   const area = `${line} L100,100 L0,100 Z`;
+  const cmpLine = cmp ? cmp.map((p, i) => `${i ? "L" : "M"}${x(i)},${y(p.value)}`).join(" ") : null;
   const last = points[n - 1];
   const shown = active ?? null;
 
@@ -74,6 +81,12 @@ export function AreaChart({ points, label, format = "compact", height = 220 }) {
 
   return (
     <div className="select-none">
+      {cmp && (
+        <div className="mb-3 ml-11 flex items-center gap-4 text-[12px] font-medium text-forest/60" aria-hidden="true">
+          <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded-full bg-forest" /> This period</span>
+          <span className="flex items-center gap-1.5"><span className="w-4 border-t-2 border-dashed border-forest/35" /> Previous period</span>
+        </div>
+      )}
       <div className="flex">
         {/* Y axis labels */}
         <div className="relative w-11 shrink-0" style={{ height }} aria-hidden="true">
@@ -108,6 +121,7 @@ export function AreaChart({ points, label, format = "compact", height = 220 }) {
 
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" aria-hidden="true">
             <path d={area} fill={FOREST} fillOpacity="0.08" />
+            {cmpLine && <path d={cmpLine} fill="none" stroke={FOREST} strokeOpacity="0.35" strokeWidth="1.5" strokeDasharray="4 4" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
             <path d={line} fill="none" stroke={FOREST} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           </svg>
 
@@ -136,6 +150,11 @@ export function AreaChart({ points, label, format = "compact", height = 220 }) {
               >
                 <span className="block text-[11px] font-medium whitespace-nowrap text-soft/60">{shortDate(points[shown].date)}</span>
                 <span className="block text-[14px] font-semibold whitespace-nowrap tabular-nums">{fmt(points[shown].value)}</span>
+                {cmp && (
+                  <span className="mt-1 flex items-center gap-1.5 border-t border-soft/15 pt-1 text-[11.5px] font-medium whitespace-nowrap text-soft/65 tabular-nums">
+                    <span className="w-3 border-t-2 border-dashed border-soft/50" /> {fmt(cmp[shown].value)} previous
+                  </span>
+                )}
               </span>
             </>
           )}
@@ -152,18 +171,19 @@ export function AreaChart({ points, label, format = "compact", height = 220 }) {
         <span>{shortDate(last.date)}</span>
       </div>
 
-      <HiddenTable caption={label} rows={points.map((p) => ({ label: p.date, value: p.value }))} fmt={fmt} />
+      <HiddenTable caption={label} rows={points.map((p, i) => ({ label: cmp ? `${p.date} (previous period: ${fmt(cmp[i].value)})` : p.date, value: p.value }))} fmt={fmt} />
     </div>
   );
 }
 
 // Columns for a handful of periods. bars: [{ label, value }]. The latest column is the accent.
-export function ColumnChart({ bars, label, format = "compact", height = 180 }) {
+// accent: "latest" highlights the last column (a running period), "max" the biggest one.
+export function ColumnChart({ bars, label, format = "compact", height = 180, accent = "latest" }) {
   const fmt = useMemo(() => formatter(format), [format]);
   const [active, setActive] = useState(null);
   const ticks = niceTicks(Math.max(...bars.map((b) => b.value), 0));
   const top = ticks[ticks.length - 1] || 1;
-  const latest = bars.length - 1;
+  const latest = accent === "max" ? bars.reduce((m, b, i) => (b.value > bars[m].value ? i : m), 0) : bars.length - 1;
 
   return (
     <div className="select-none">
@@ -175,7 +195,7 @@ export function ColumnChart({ bars, label, format = "compact", height = 180 }) {
             </span>
           ))}
         </div>
-        <div className="relative min-w-0 flex-1" style={{ height }} role="img" aria-label={`${label}. Latest month: ${fmt(bars[latest]?.value || 0)}.`}>
+        <div className="relative min-w-0 flex-1" style={{ height }} role="img" aria-label={`${label}. ${accent === "max" ? "Highest" : "Latest"}: ${bars[latest]?.label} at ${fmt(bars[latest]?.value || 0)}.`}>
           {ticks.map((t) => (
             <span key={t} className={clsx("absolute inset-x-0 h-px", t === 0 ? "bg-forest/15" : "bg-forest/[0.06]")} style={{ top: `${100 - (t / top) * 100}%` }} aria-hidden="true" />
           ))}

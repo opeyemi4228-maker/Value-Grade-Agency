@@ -15,10 +15,10 @@ export const metadata = pageMeta({
 });
 
 const channels = [
-  { icon: MessageCircle, label: "WhatsApp", value: "Chat with the team", href: site.whatsapp, external: true },
+  site.whatsapp && { icon: MessageCircle, label: "WhatsApp", value: "Chat with the team", href: site.whatsapp, external: true },
   { icon: Mail, label: "Email", value: site.email, href: `mailto:${site.email}` },
-  { icon: Phone, label: "Phone", value: site.phone, href: `tel:${site.phone.replace(/\s/g, "")}` },
-];
+  site.phone && { icon: Phone, label: "Phone", value: site.phone, href: `tel:${site.phone.replace(/\s/g, "")}` },
+].filter(Boolean);
 
 export default async function ContactPage({ searchParams }) {
   const { intent, email } = await searchParams;

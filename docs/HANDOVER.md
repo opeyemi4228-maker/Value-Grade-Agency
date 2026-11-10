@@ -2,6 +2,8 @@
 
 Covers brief §12, "Documentation for forms, hosting, and analytics".
 
+Deploying? Start with [DEPLOYMENT.md](DEPLOYMENT.md).
+
 ## Stack
 - Next.js 16 (App Router), React 19, Tailwind CSS 4, Motion. Node 20.9 or later.
 - `npm install`, then `npm run dev` for local work. Use `npm run build` followed by `npm start` for production.
@@ -62,18 +64,29 @@ All names and figures in the product mock-ups are fictional placeholder data (br
 - **Enquiries** and **Creator applications**: filter, search, bulk status changes, CSV export. Each enquiry has a status pipeline (New → Contacted → Qualified → Converted, or Archived), internal notes, and one-click email, phone and WhatsApp replies.
 - **Subscribers**: newsletter list with search, removal and CSV export.
 - **Settings**: integration status, plus loading and removing fictional sample data (labelled "Sample"; real records are never touched).
-- **Storage**: every form submission is still emailed and is *also* saved to the database (`lib/db.js`): Postgres via `DATABASE_URL` in production, or an embedded database in `./data/pglite` locally (no setup needed). An old `data/vga-admin.json` is imported automatically the first time.
+- **Storage**: every form submission is emailed (and retried automatically if Resend fails; see `lib/outbox.js`) and is *also* saved to the `enquiries` and `subscribers` tables: Postgres via `DATABASE_URL` in production, or an embedded database in `./data/pglite` locally (no setup needed). Older data (the JSON document, or `data/vga-admin.json`) is imported by migration 2.
 - The code is in `app/admin/`, `components/admin/`, `lib/admin/`, `proxy.js` (login redirect) and `app/api/admin/export/`. Public pages live in `app/(site)/`; the route group doesn't change any URLs.
 
 ## Client & creator portal (accounts)
 - **Who:** brands/agencies ("clients") and creators sign up at `/onboarding`, confirm their email, and log in at `/login`. Password reset is at `/forgot-password`. The portal lives at `/dashboard`.
-- **Approval:** new accounts start as *pending* and see a "getting set up" screen. VGA links them in **/admin → Portal accounts**: tick the Grade campaigns a client may see (or paste campaign IDs), or set a creator's Grade email, then set the status to *Active*. Admins get an email for each sign-up.
+- **Approval:** new accounts start as *pending* and see a "getting set up" screen. VGA links them in **/admin → Portal accounts** (searchable by name, email or company): tick the Grade campaigns a client may see (or paste campaign IDs), or set a creator's Grade email, then set the status to *Active*. A client can't be activated without at least one campaign. Admins get an email for each sign-up, and the person gets a "your portal is ready" email when switched from pending to active. Account changes, deletions (which ask for confirmation) and admin sign-ins are recorded in the dashboard's activity feed.
 - **Clients see:** overview KPIs, their linked campaigns with per-creator posts, views, likes and pending pay, the **payout approval queue** (approve or reject, with a confirm step; approving releases the money through Grade), and invoice PDFs for approved payouts.
 - **Creators see:** total paid, payouts, receipt PDFs, and identity verification (KYC) status with a button that sends Grade's secure verification invite.
-- **Security:** passwords are hashed with scrypt; sessions are random tokens in an HTTP-only cookie (only a hash is stored), 30 days, revoked on password change or when an account is disabled. Sign-up, login, reset and approvals are rate-limited. Every Grade read and action re-checks that the campaign, approval or invoice belongs to the signed-in user. Email links (verify/reset) are single-use and expire (48 h / 1 h).
-- **Grade API:** `lib/grade/client.js` (server-only). Without `GRADE_BASE_URL`, `GRADE_APP_ID` and `GRADE_API_KEY` the portal runs in **demo mode** with sample data (`lib/grade/mock.js`) and shows a "Demo mode" banner. Add the keys to go live; the key needs campaigns read, `payouts:read`, `approvals:read`, `approvals:write` and KYC access. Docs: https://api-docs.usegrade.com
+- **Security:** passwords are hashed with scrypt; sessions are random tokens in an HTTP-only cookie (only a hash is stored), 30 days, revoked on password change or when an account is disabled. Sign-up, login (per IP and per email), password reset, password change, profile edits and approvals are rate-limited. Limits are stored in the database (`lib/ratelimit.js`), so they hold across serverless instances. Expired sessions, tokens and rate-limit rows are cleaned up automatically. Every Grade read and action re-checks that the campaign, approval or invoice belongs to the signed-in user. Email links (verify/reset) are single-use and expire (48 h / 1 h).
+- **Grade API:** `lib/grade/client.js` (server-only). Without `GRADE_BASE_URL`, `GRADE_APP_ID` and `GRADE_API_KEY` the portal runs in **demo mode** with sample data (`lib/grade/mock.js`) and shows a "Demo mode" banner. Add the keys to go live; the key needs `campaigns:read`, `campaigns:write`, `analytics:read`, `payouts:read`, `payouts:write`, `approvals:read`, `approvals:write`, wallet and transactions read, and KYC access. Docs: https://api-docs.usegrade.com
 - **Emails:** verification and reset emails go through Resend (`RESEND_API_KEY`, `FORMS_FROM_EMAIL`). In local development without Resend, the links are printed in the terminal.
-- **Code:** `app/(auth)/` (pages and actions), `app/dashboard/`, `components/auth/`, `components/portal/`, `lib/auth/`, `lib/grade/`, `lib/portal.js`, `lib/db.js`, `app/api/portal/invoice/[id]/route.js`, `app/admin/(panel)/accounts/`.
+- **Workspace tabs (clients and VGA staff):** Get started, Overview, Campaigns, Creators, Approvals, Payouts, Quick pay, Wallet, Analytics, Tracking, Reports, Documents. What each client can do is set per account in **/admin → Portal accounts**:
+  - *Create & edit campaigns*: new campaigns (linked to them automatically), add creators, track posts or accounts, complete or reopen campaigns.
+  - *Send payments*: Quick pay and calculated campaign payouts, paid from **their VGA balance**.
+  - *VGA staff*: sees every campaign in VGA's Grade account and VGA's real Grade wallet. Only tick this for VGA team members.
+- **Balances (why they exist):** Grade has one agency wallet for all of VGA, so each client has its own balance in our database (`ledger_entries`). A client can only spend what VGA has credited. Each payment is saved with its idempotency key and its amount held *before* Grade is called; if Grade rejects it, the amount is returned automatically. A payment that times out shows as "Checking" with a *Check status* button that safely replays it.
+- **Top-ups:** clients request one from their Wallet page (VGA is emailed). Grade has no API to fund the wallet, so: invoice the client → once paid, fund VGA's wallet in Grade → **/admin → Wallets → "Payment received: credit"**. The Wallets page also shows *headroom*, VGA's Grade balance minus everything owed to clients; keep it positive.
+- **Payouts that clients approve** (the Approvals tab) are prepared by VGA and paid from VGA's wallet; they do not touch the client's balance.
+- **Not built yet:** editing payment terms (contracts and bonus templates) from the portal. Grade requires a full contract snapshot per change, so set terms in Grade for now.
+- **Code:** `app/(auth)/` (pages and actions), `app/dashboard/` (workspace actions in `workspace-actions.js`), `components/auth/`, `components/portal/`, `lib/auth/`, `lib/grade/`, `lib/portal.js`, `lib/ledger.js`, `lib/workspace.js`, `lib/db.js`, `app/admin/wallet-actions.js`, `app/api/portal/invoice/[id]/route.js`, `app/admin/(panel)/accounts/`.
+
+## Tests
+- `npm test` runs the unit and database tests in `tests/` (money parsing, client balances including payments sent at the same moment, migrations and the admin store) against a throwaway embedded database. CI runs lint, tests and build on every push.
 
 ## SEO
 - Every page sets its own title, description, canonical URL, Open Graph and Twitter card through `pageMeta()` in `lib/seo.js`. The social image is generated by `app/opengraph-image.jsx`.
@@ -96,8 +109,19 @@ All names and figures in the product mock-ups are fictional placeholder data (br
 4. Connect the domain. SSL is issued automatically.
 Security headers are set in `next.config.mjs`.
 
+## Operations and monitoring
+- **Health check:** `GET /api/health` returns `200 {"status":"ok"}` when the app and database respond, `503` otherwise. Point an uptime monitor (UptimeRobot, Better Stack) at it.
+- **Configuration check:** on every production start, `instrumentation.js` logs a `[config]` warning for anything missing or weak (site URL, database, Resend, admin password and secret, Grade keys, demo login).
+- **Errors:** the site, portal and admin each have their own error page with a "Try again" button that keeps the navigation in place. Error pages show a short *Reference*; the matching server log line is a JSON entry with the same `digest`, plus the route and method (query strings are dropped so one-time email tokens never reach the logs).
+- **Not found:** missing portal and admin pages show a 404 inside the portal or admin, not the public site's.
+- **Headers:** besides the existing security headers, a narrow Content-Security-Policy (`frame-ancestors`, `base-uri`, `object-src`, `form-action`) and `Cross-Origin-Opener-Policy` are set; portal, admin and account API responses are `Cache-Control: private, no-store`.
+- **Database TLS:** certificates are verified. Set `DATABASE_SSL=no-verify` only for a provider with self-signed certificates.
+- **Linting:** `npm run lint` (ESLint with Next's Core Web Vitals rules). It should report 0 errors; the remaining warnings are intentional client-only patterns.
+
 ## Pre-launch checklist (brief §13–14)
-- [ ] Replace placeholder phone, WhatsApp, address and social links in `lib/site.js`.
+- [ ] Add the real phone, WhatsApp and social profile links in `lib/site.js`. Until then the placeholders are **hidden** across the site (footer, contact page, help bubble, structured data), so nothing fake is published.
+- [ ] Set `ADMIN_PASSWORD` (12+ characters) and `ADMIN_SESSION_SECRET` (`openssl rand -hex 32`) in production, and check the start-up log has no `[config]` warnings you didn't expect.
+- [ ] Leave `ENABLE_DEMO_LOGIN` unset in production unless you deliberately want the public demo portal.
 - [ ] VGA approves all copy. Dashboard figures are illustrative and labelled as such.
 - [ ] No client names, budgets, pricing or ROI projections are published.
 - [ ] Test every form tab on staging and confirm the emails arrive.

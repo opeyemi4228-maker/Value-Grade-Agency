@@ -44,7 +44,7 @@ export const viewport = {
 // analytics) lives in app/(site)/layout.jsx so it never loads inside /admin.
 export default function RootLayout({ children }) {
   return (
-    <html lang="en-GB" data-scroll-behavior="smooth" className={montserrat.variable}>
+    <html lang="en-GB" data-scroll-behavior="smooth" className={montserrat.variable} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react";
+import { jsonLdHtml } from "@/lib/seo";
 
 // Native <details> accordion: works without JavaScript and is crawlable.
 // Emits FAQPage structured data so answers can surface in search results.
@@ -25,7 +26,7 @@ export default function FAQ({ items, tone = "light" }) {
           </details>
         ))}
       </div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(schema) }} />
     </>
   );
 }

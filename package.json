@@ -10,7 +10,8 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "node --conditions=react-server --import ./tests/register.mjs --test \"tests/*.test.js\""
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.3.16",
@@ -25,6 +26,8 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.4",
     "postcss": "^8.5.32",
     "tailwindcss": "^4.3.3"
   }

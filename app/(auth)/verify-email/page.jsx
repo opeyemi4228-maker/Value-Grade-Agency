@@ -5,6 +5,8 @@ import { VerifyForm } from "@/components/auth/AuthForms";
 export const metadata = {
   title: "Confirm your email",
   robots: { index: false, follow: false },
+  // The URL carries a one-time token: never send it to another site in the Referer header.
+  referrer: "no-referrer",
 };
 
 // The token is only used when the button is pressed, so email link scanners that pre-open

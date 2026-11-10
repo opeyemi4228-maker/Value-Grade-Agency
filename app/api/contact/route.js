@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { addEnquiry } from "@/lib/admin/store";
-import { clientIp, looksLikeBot, rateLimited, sendMail, validateEnquiry, verifyTurnstile } from "@/lib/forms";
+import { clientIp, looksLikeBot, rateLimited, readJsonBody, sendMail, validateEnquiry, verifyTurnstile } from "@/lib/forms";
 
 const SUBJECTS = {
   proposal: "Proposal request",
@@ -10,18 +10,16 @@ const SUBJECTS = {
 };
 
 export async function POST(request) {
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ success: false, message: "Invalid request." }, { status: 400 });
-  }
+  const body = await readJsonBody(request);
+  if (!body) return NextResponse.json({ success: false, message: "Invalid request." }, { status: 400 });
 
   // Pretend success to bots so they don't retry.
   if (looksLikeBot(body)) return NextResponse.json({ success: true });
 
   const ip = clientIp(request);
-  if (rateLimited(ip)) {
+  // Per visitor, plus an overall ceiling so a flood from many addresses can't bury real leads.
+  const [byIp, overall] = await Promise.all([rateLimited(`contact:${ip}`, 5, 10 * 60_000), rateLimited("contact:*", 120, 60 * 60_000)]);
+  if (byIp || overall) {
     return NextResponse.json({ success: false, message: "Too many submissions. Please try again later." }, { status: 429 });
   }
 

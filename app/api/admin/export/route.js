@@ -5,11 +5,12 @@ import { getRange, periodBounds } from "@/lib/admin/metrics";
 
 export const dynamic = "force-dynamic";
 
-// Quote every cell and neutralise spreadsheet formulas (=, +, -, @) so a hostile
-// form submission can't execute when the CSV is opened in Excel or Sheets.
+// Quote every cell and neutralise spreadsheet formulas (=, +, -, @, also after leading spaces or
+// line breaks, which some spreadsheet apps skip) so a hostile form submission can't execute when the
+// CSV is opened in Excel or Sheets.
 function cell(v) {
   let s = v == null ? "" : String(v);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  if (/^\s*[=+\-@]|^[\t\r\n]/.test(s)) s = `'${s}`;
   return `"${s.replace(/"/g, '""')}"`;
 }
 const toCsv = (cols, rows) => [cols.map((c) => cell(c.label)).join(","), ...rows.map((r) => cols.map((c) => cell(c.get(r))).join(","))].join("\r\n");
@@ -56,7 +57,8 @@ export async function GET(request) {
       rows = rows.filter((e) => new Date(e.createdAt).getTime() > start);
     }
     csv = toCsv(ENQUIRY_COLS, rows);
-    name = `vga-enquiries-${params.intent || "all"}-${stamp}.csv`;
+    // The intent goes into a response header, so only allow plain words.
+    name = `vga-enquiries-${/^[a-z]{1,20}$/.test(params.intent || "") ? params.intent : "all"}-${stamp}.csv`;
   }
 
   return new Response(`﻿${csv}`, {

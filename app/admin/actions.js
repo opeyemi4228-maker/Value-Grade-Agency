@@ -1,10 +1,11 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { adminConfigured, checkPassword, endSession, requireAdmin, startSession } from "@/lib/admin/auth";
-import { rateLimited } from "@/lib/forms";
+import { rateLimited, requestIp } from "@/lib/ratelimit";
+import { safeRedirect } from "@/lib/url";
+import { clean } from "@/lib/forms";
 import {
   STATUS_IDS,
   addEnquiryNote,
@@ -12,20 +13,27 @@ import {
   deleteEnquiry,
   deleteEnquiryNote,
   loadSampleData,
+  recordActivity,
   removeSubscriber,
   setEnquiryStatus,
 } from "@/lib/admin/store";
 
-// Only allow same-site relative paths after login.
-const safeNext = (v) => (typeof v === "string" && /^\/admin(\/|\?|$)/.test(v) && !v.startsWith("//") ? v : "/admin");
+// Only allow paths inside /admin on this site after login.
+const safeNext = (v) => safeRedirect(v, "/admin", "/admin");
 
 export async function login(_prev, formData) {
   if (!adminConfigured()) return { error: "Admin access isn't set up yet. Add ADMIN_PASSWORD to the environment and restart." };
-  const h = await headers();
-  const ip = h.get("cf-connecting-ip") || h.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
-  if (rateLimited(`admin-login:${ip}`, 8, 15 * 60 * 1000)) return { error: "Too many attempts. Wait 15 minutes and try again." };
-  if (!checkPassword(String(formData.get("password") || ""))) return { error: "That password isn't right." };
+  const ip = await requestIp();
+  // There's one shared password, so also cap attempts across all IPs: a botnet rotating addresses
+  // gets at most 40 guesses per 15 minutes in total.
+  const [byIp, overall] = await Promise.all([rateLimited(`admin-login:${ip}`, 8, 15 * 60_000), rateLimited("admin-login:*", 40, 15 * 60_000)]);
+  if (byIp || overall) return { error: "Too many attempts. Wait 15 minutes and try again." };
+  if (!checkPassword(String(formData.get("password") || ""))) {
+    console.warn(`[admin] failed sign-in from ${ip}`);
+    return { error: "That password isn't right." };
+  }
   await startSession();
+  await recordActivity("admin", `Admin signed in from ${ip}`).catch(() => {});
   redirect(safeNext(formData.get("next")));
 }
 
@@ -52,7 +60,7 @@ export async function bulkStatus(ids, status) {
 
 export async function addNote(id, _prev, formData) {
   await requireAdmin();
-  const text = String(formData.get("note") || "").trim().slice(0, 2000);
+  const text = clean(formData.get("note"), 2000, { multiline: true });
   if (!text) return { error: "Write a note first." };
   await addEnquiryNote(String(id), text);
   revalidatePath(`/admin/enquiries/${id}`);
