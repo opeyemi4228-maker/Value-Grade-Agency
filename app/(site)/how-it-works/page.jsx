@@ -3,6 +3,8 @@ import PageHero from "@/components/PageHero";
 import StatusPanel from "@/components/StatusPanel";
 import Section from "@/components/Section";
 import Reveal from "@/components/Reveal";
+import Spot from "@/components/illustrations/Spot";
+import { Plus } from "lucide-react";
 import Button from "@/components/Button";
 import { cycle } from "@/lib/content";
 import { links } from "@/lib/site";
@@ -23,7 +25,7 @@ export default function HowItWorksPage() {
         path="/how-it-works"
         crumb="How It Works"
         title="From the first brief to the next campaign [decision]"
-        intro="Every campaign starts with an agreement about the outcome, the work and the evidence. For an ongoing programme, the monthly review connects one round of activity to the next."
+        intro="Eight steps. One shared record. Each review shapes the next round."
         aside={
           <StatusPanel
             title="Campaign cycle"
@@ -41,23 +43,29 @@ export default function HowItWorksPage() {
       />
 
       <Section>
-        <ol className="relative grid gap-5 before:absolute before:top-2 before:bottom-2 before:left-[23px] before:w-px before:bg-gradient-to-b before:from-orange before:via-forest/20 before:to-transparent md:before:left-1/2">
+        <ol className="mx-auto grid max-w-6xl gap-5">
           {cycle.map((step, i) => {
-            const Icon = step.icon;
-            const right = i % 2 === 1;
+            const flip = i % 2 === 1;
             return (
-              <Reveal as="li" key={step.title} className="relative grid gap-4 pl-16 md:grid-cols-2 md:gap-16 md:pl-0">
-                <span className="absolute top-0 left-0 z-10 grid size-12 place-items-center rounded-2xl bg-forest text-orange shadow-[0_0_0_6px_var(--color-soft)] md:left-1/2 md:-translate-x-1/2">
-                  <Icon className="size-5" aria-hidden="true" />
-                </span>
-                <div className={right ? "md:col-start-2" : "md:text-right"}>
-                  <div className={`max-w-lg rounded-card bg-white p-7 ${right ? "" : "md:ml-auto"}`}>
-                    <p className="font-mono text-xs font-medium tracking-wider text-orange-deep">{String(i + 1).padStart(2, "0")} / {String(cycle.length).padStart(2, "0")}</p>
-                    <h2 className="display mt-2 text-xl leading-7 text-forest md:text-2xl md:leading-8">
-                      {step.title}
-                    </h2>
+              <Reveal as="li" key={step.title} className="group grid items-center gap-2 rounded-3xl bg-white p-2 ring-1 ring-forest/[0.06] md:grid-cols-2">
+                <div className={`relative overflow-hidden rounded-[1.25rem] bg-soft px-8 py-8 sm:px-14 ${flip ? "md:order-2" : ""}`}>
+                  <div className="grid-lines-dark fade-mask pointer-events-none absolute inset-0" aria-hidden="true" />
+                  <Spot name={step.art} className="relative mx-auto max-w-[20rem] transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-[1.02]" />
+                </div>
+                <div className="px-5 py-6 sm:px-10">
+                  <p className="flex items-center gap-3 font-mono text-xs font-medium tracking-wider text-orange-deep">
+                    <span className="grid size-9 place-items-center rounded-xl bg-forest text-sm text-orange">{String(i + 1).padStart(2, "0")}</span>
+                    of {String(cycle.length).padStart(2, "0")}
+                  </p>
+                  <h2 className="display mt-5 text-2xl leading-8 text-forest md:text-3xl md:leading-10">{step.title}</h2>
+                  <p className="mt-3 text-lg leading-relaxed font-medium text-muted">{step.short}</p>
+                  <details className="group/d mt-5 border-t border-forest/10 pt-4">
+                    <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-forest marker:hidden [&::-webkit-details-marker]:hidden">
+                      <Plus className="size-4 text-orange-deep transition-transform group-open/d:rotate-45" aria-hidden="true" />
+                      More detail
+                    </summary>
                     <p className="mt-3 text-[15px] leading-relaxed font-medium text-forest/70">{step.body}</p>
-                  </div>
+                  </details>
                 </div>
               </Reveal>
             );

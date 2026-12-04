@@ -66,7 +66,7 @@ export default function Hero() {
           </motion.h1>
 
           <motion.p {...rise(0.14)} className="mt-6 max-w-[36rem] text-lg leading-[1.65] font-medium tracking-[-0.015em] text-forest/65 md:text-xl md:leading-[1.6]">
-            Value Grade Agency helps brands and agencies in Nigeria run creator, influencer and affiliate campaigns they can account for. Agree what each partner will deliver, track what audiences do and see how each payment relates to the work.
+            Creator, influencer and affiliate campaigns in Nigeria you can account for, from the first brief to the final payout.
           </motion.p>
 
           <motion.div {...rise(0.22)} className="mt-9 flex flex-col gap-3 sm:flex-row">

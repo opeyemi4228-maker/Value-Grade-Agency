@@ -3,8 +3,8 @@ import { ArrowRight, BadgeCheck, ClipboardCheck, Receipt, SearchCheck } from "lu
 import PageHero from "@/components/PageHero";
 import StatusPanel from "@/components/StatusPanel";
 import Section from "@/components/Section";
-import SectionHeader from "@/components/SectionHeader";
 import Reveal from "@/components/Reveal";
+import Spot from "@/components/illustrations/Spot";
 import Button from "@/components/Button";
 import FinalCTA from "@/components/FinalCTA";
 import { links } from "@/lib/site";
@@ -25,25 +25,29 @@ const controls = [
     id: "kyc",
     icon: BadgeCheck,
     title: "Know who is taking part",
-    body: "We agree the creator verification and know-your-customer (KYC) steps relevant to the engagement. The team identifies what must be checked and who can clear a partner to proceed. Where further checks apply, they form part of the onboarding plan.",
+    art: "shield",
+    body: "We agree the creator verification and know-your-customer (KYC) steps, and who can clear a partner to proceed.",
   },
   {
     id: "content",
     icon: ClipboardCheck,
     title: "Clear content before it goes live",
-    body: "The brief sets out brand guidelines, required disclosures, usage permissions and the named approver. A material change to a claim, format or placement goes back for review. Creators know which version they may publish.",
+    art: "approval",
+    body: "Guidelines, disclosures, usage rights and a named approver. Material changes go back for review.",
   },
   {
     id: "records",
     icon: Receipt,
     title: "Match payment to the agreement",
-    body: "The payment file brings together the partner's assignment, agreed fee, evidence of delivery and approval status. Where tax documentation is required, we help coordinate the records identified for that engagement.",
+    art: "payout",
+    body: "Each payment links the assignment, agreed fee, proof of delivery and approval, with tax records where required.",
   },
   {
     id: "reporting",
     icon: SearchCheck,
     title: "Make the reporting limits visible",
-    body: "Platform views, link clicks and confirmed transactions answer different questions. We identify the source of each measure and flag missing records or attribution limits so reviewers can assess the result on its merits.",
+    art: "eye",
+    body: "Views, clicks and sales answer different questions. We name each source and flag the gaps.",
   },
 ];
 
@@ -54,7 +58,7 @@ export default function CompliancePage() {
         path="/compliance-and-trust"
         crumb="Compliance and Trust"
         title="A campaign record your team can [follow]"
-        intro="At review time, your team should be able to trace a piece of content from the original brief to approval, publication and payment. Value Grade Agency helps put that record together as the work happens."
+        intro="Trace any piece of content from brief to approval, publication and payment."
         ctas={
           <>
             <Button href={links.campaignRequirements} variant="primary" size="lg" arrow>Discuss Campaign Requirements</Button>
@@ -93,15 +97,17 @@ export default function CompliancePage() {
       </Section>
 
       <Section>
-        <div className="grid gap-x-16 gap-y-14 md:grid-cols-2">
-          {controls.map(({ id, icon: Icon, title, body }, i) => (
-            <Reveal key={id} delay={(i % 2) * 0.08}>
-              <div id={id} className="scroll-mt-32">
-                <span className="grid size-12 place-items-center rounded-2xl bg-forest text-orange">
-                  <Icon className="size-5" aria-hidden="true" />
-                </span>
-                <SectionHeader size="sm" title={title} className="mt-6" />
-                <p className="mt-4 text-[17px] leading-relaxed font-medium text-forest/75">{body}</p>
+        <div className="grid gap-5 md:grid-cols-2">
+          {controls.map(({ id, art, title, body }, i) => (
+            <Reveal key={id} delay={(i % 2) * 0.08} className="h-full">
+              <div id={id} className="group grid h-full scroll-mt-32 items-center gap-2 rounded-3xl bg-white p-2 ring-1 ring-forest/[0.06] sm:grid-cols-[0.85fr_1.15fr]">
+                <div className="rounded-[1.25rem] bg-soft px-5 py-6">
+                  <Spot name={art} className="mx-auto max-w-[14rem] transition-transform duration-500 group-hover:-translate-y-1" />
+                </div>
+                <div className="px-4 py-4 sm:px-5">
+                  <h2 className="display text-xl leading-7 text-forest md:text-2xl md:leading-8">{title}</h2>
+                  <p className="mt-2 text-[15px] leading-relaxed font-medium text-muted">{body}</p>
+                </div>
               </div>
             </Reveal>
           ))}
@@ -110,7 +116,7 @@ export default function CompliancePage() {
 
       <FinalCTA
         title="Bring your governance requirements into the [brief]"
-        body="If your procurement, legal or compliance team needs particular checks, records or sign-offs, tell us before activation. We can establish who owns each decision and what documentation will be available for review."
+        body="Need particular checks, records or sign-offs? Tell us before activation."
         actions={
           <>
             <Button href={links.campaignRequirements} variant="primaryOnDark" size="lg" arrow>Discuss Campaign Requirements</Button>

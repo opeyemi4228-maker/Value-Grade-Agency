@@ -24,17 +24,20 @@ const principles = [
   {
     icon: Users,
     title: "Start with the audience.",
-    body: "A national brief may need different voices, languages or channels across markets. We use the audience, location and intended action to guide partner selection.",
+    art: "eye",
+    body: "Audience, location and action guide who we choose.",
   },
   {
     icon: FileCheck2,
     title: "Make the agreement usable.",
-    body: "A good brief answers the questions that come up on a working day. Who signs off the script? When can it go live? Which changes require approval?",
+    art: "sign",
+    body: "Who signs off, when it goes live, what needs approval.",
   },
   {
     icon: Target,
     title: "Show the evidence.",
-    body: "We keep a distinction between work delivered, audience response and business outcomes. Where a sale or sign-up cannot be attributed, the report should say so.",
+    art: "search",
+    body: "Delivery, response and outcomes, kept apart and honest.",
   },
 ];
 
@@ -45,13 +48,13 @@ export default function AboutPage() {
         path="/about"
         crumb="About"
         title="An agency built around a simple question. What did the campaign [deliver]?"
-        intro="A creator knows their audience. A brand knows the result it needs. Value Grade Agency brings those perspectives into one brief and follows the work through to reporting and payout administration."
+        intro="Creators know their audience. Brands know the result they need. We bring both into one brief, through to payout."
         ctas={false}
       />
 
-      <Statement index="01" eyebrow="Why we exist" title="Why Value Grade Agency [exists]">
+      <Statement index="01" eyebrow="Why we exist" title="Why Value Grade Agency [exists]" art="users">
         <p>
-          Creator marketing asks people with different responsibilities to make a promise together. A creator needs room to make work their audience recognises. A brand manager needs to know what will be published. A finance team needs to know why a payment is due. Our role is to make those expectations clear while there is still time to act on them.
+          Creators need creative room. Brand managers need to know what will run. Finance needs to know why a payment is due. We make those expectations clear early.
         </p>
       </Statement>
 
@@ -71,7 +74,7 @@ export default function AboutPage() {
 
       <FinalCTA
         title="Where we [fit]"
-        body="We work with brand and enterprise teams commissioning programmes, agencies delivering client campaigns, and creators and performance partners carrying out the work. An engagement can start with a single launch or the design of a recurring programme."
+        body="Brands, agencies, enterprise teams and creators. Start with one launch or a recurring programme."
         actions={
           <>
             <Button href="/how-it-works" variant="primaryOnDark" size="lg" arrow>See How It Works</Button>

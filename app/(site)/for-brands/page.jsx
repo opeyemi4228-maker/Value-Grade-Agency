@@ -23,25 +23,28 @@ const outcomes = [
   {
     icon: Megaphone,
     title: "For a product launch",
-    body: "The question may be whether the message reached the intended audience. Agree the markets, content formats and reach or view measures before selecting creators.",
+    art: "megaphone",
+    body: "Agree the markets, formats and reach measures before choosing creators.",
   },
   {
     icon: UserPlus,
     title: "For customer acquisition",
-    body: "Define the action that matters. If the goal is completed sign-ups, agree how your team will confirm completion and how referrals will be attributed.",
+    art: "link",
+    body: "Define the action that counts and how referrals will be attributed.",
   },
   {
     icon: Users,
     title: "For an ambassador programme",
-    body: "Decide what each partner owns across the cycle. A consistent brief and reporting format lets regional teams compare delivery and spot gaps.",
+    art: "users",
+    body: "One brief and reporting format, so regional teams can compare.",
   },
 ];
 
 const takeaways = [
-  { icon: ClipboardList, title: "A campaign plan", body: "An audience definition, partner selection criteria, deliverables, approval owners and a measurement plan." },
-  { icon: FileCheck2, title: "A delivery record", body: "The agreed work, approved changes and evidence of publication, organised by partner." },
-  { icon: LineChart, title: "A performance review", body: "Results against the objective, the limits of the available data and a recommendation for the next round of spend." },
-  { icon: Receipt, title: "A payment record", body: "Agreed fees linked to the work under review, with exceptions visible before settlement." },
+  { icon: ClipboardList, art: "brief", title: "A campaign plan", body: "Audience, partners, deliverables, approvers and measures." },
+  { icon: FileCheck2, art: "calendar", title: "A delivery record", body: "Agreed work, approved changes and proof of publication." },
+  { icon: LineChart, art: "chart", title: "A performance review", body: "Results against the objective and a next-round recommendation." },
+  { icon: Receipt, art: "receipt", title: "A payment record", body: "Fees linked to the work, with exceptions flagged before settlement." },
 ];
 
 export default function ForBrandsPage() {
@@ -51,7 +54,7 @@ export default function ForBrandsPage() {
         path="/for-brands"
         crumb="For Brands"
         title="Know what your creator budget [delivers]"
-        intro="Before you commission a campaign, decide what success would look like. We help you select partners, agree the work and give marketing, procurement and finance a clear record of delivery."
+        intro="Pick the outcome first. We find the partners, agree the work and keep one record of delivery."
         ctas={
           <>
             <Button href={links.proposal} variant="primary" size="lg" arrow>Request a Proposal</Button>
@@ -83,16 +86,16 @@ export default function ForBrandsPage() {
         <IconCards tone="dark" items={takeaways} columns={4} className="mt-12 lg:mt-16" />
       </Section>
 
-      <Statement id="enterprise" eyebrow="Enterprise" title="Buying for an [enterprise]?">
+      <Statement id="enterprise" eyebrow="Enterprise" title="Buying for an [enterprise]?" art="building">
         <p>
-          Bring your procurement requirements, brand guidelines and internal approval steps into the first conversation. We can shape the programme around the people who commission the work, those who clear it for publication and those who authorise payment.
+          Bring your procurement rules, brand guidelines and approval steps. We shape the programme around them.
         </p>
         <Button href={links.enterprise} variant="dark" size="lg" arrow className="mt-8">Discuss an Enterprise Programme</Button>
       </Statement>
 
       <FinalCTA
         title="Tell us what you are [planning]"
-        body="Share your audience, target markets, timing and intended outcome. If the brief is still taking shape, start with a strategy call."
+        body="Share the audience, markets, timing and outcome. Still shaping it? Start with a call."
         actions={
           <>
             <Button href={links.proposal} variant="primaryOnDark" size="lg" arrow>Request a Proposal</Button>

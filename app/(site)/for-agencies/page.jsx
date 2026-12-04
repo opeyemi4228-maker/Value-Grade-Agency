@@ -23,17 +23,20 @@ const stages = [
   {
     icon: Lightbulb,
     title: "At the pitch stage.",
-    body: "Bring the audience, campaign idea and timing. We can help shape the partner mix, scope the deliverables and identify what the team could credibly measure.",
+    art: "search",
+    body: "Shape the partner mix, scope and what you can credibly measure.",
   },
   {
     icon: ClipboardCheck,
     title: "After the brief is approved.",
-    body: "Hand over the approved direction and mandatories. We coordinate the agreed shortlist, creator assignments, submissions and revision deadlines.",
+    art: "match",
+    body: "We coordinate the shortlist, assignments, submissions and revisions.",
   },
   {
     icon: Presentation,
     title: "At reporting time.",
-    body: "We organise publication evidence and available performance data against the brief, so your account lead can explain delivery and flag gaps in the client review.",
+    art: "chart",
+    body: "Evidence and performance data, organised against the brief.",
   },
 ];
 
@@ -44,7 +47,7 @@ export default function ForAgenciesPage() {
         path="/for-agencies"
         crumb="For Agencies"
         title="Bring us the creator brief. Keep the client relationship [clear]."
-        intro="When a client adds creator work to a launch, your account team still owns the deadline. Value Grade Agency can take on the agreed sourcing, briefing, coordination and reporting work alongside your creative and account leads."
+        intro="You keep the client and the deadline. We handle creator sourcing, briefing, coordination and reporting."
         ctas={
           <>
             <Button href={links.agencyBrief} variant="primary" size="lg" arrow>Discuss an Agency Brief</Button>
@@ -71,9 +74,9 @@ export default function ForAgenciesPage() {
         <IconCards items={stages} className="mt-12 lg:mt-16" />
       </Section>
 
-      <Statement index="01" eyebrow="The handover" title="Agree the handover before work [starts]">
+      <Statement index="01" eyebrow="The handover" title="Agree the handover before work [starts]" art="layers">
         <p>
-          Your team identifies who owns client communication and final creative approval. Together we agree who may brief creators, who consolidates feedback and which changes need a fresh client decision. A late change of usage rights, for example, goes back for agreement before the content is reused.
+          You own client communication and final approval. Together we agree who briefs creators, who gathers feedback and which changes go back to the client.
         </p>
       </Statement>
 

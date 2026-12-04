@@ -23,17 +23,20 @@ const settle = [
   {
     icon: FileText,
     title: "The work.",
-    body: "Which pieces are due, where will they appear and when? Can the brand reuse them, on which channels and for how long?",
+    art: "calendar",
+    body: "What's due, where, when, and how long the brand can reuse it.",
   },
   {
     icon: ClipboardCheck,
     title: "The review.",
-    body: "Who approves the draft? When is feedback due? What happens if the brand requests a change after approval?",
+    art: "approval",
+    body: "Who approves, when feedback is due and how late changes work.",
   },
   {
     icon: Wallet,
     title: "The payment.",
-    body: "Agree the fee or referral basis, any checks, the evidence required and when payment becomes due. For a referral brief, ask what counts as a qualifying action.",
+    art: "payout",
+    body: "The fee or referral basis, the evidence needed and when it's paid.",
   },
 ];
 
@@ -44,7 +47,7 @@ export default function ForCreatorsPage() {
         path="/for-creators"
         crumb="For Creators"
         title="Know the brief, the fee, and the approval process [before you create]"
-        intro="Whether you make videos, publish to a specialist community or refer customers through a code, you should know what you are agreeing to. Value Grade Agency works with creators, influencers, affiliates and other performance partners on brand campaigns."
+        intro="Videos, communities or referral codes: know what you are agreeing to before you start."
         ctas={<Button href={links.creatorEnquiry} variant="primary" size="lg" arrow>Send a Creator Enquiry</Button>}
         aside={
           <StatusPanel
@@ -61,9 +64,9 @@ export default function ForCreatorsPage() {
         }
       />
 
-      <Statement index="01" eyebrow="Fit" title="When a brief [fits]">
+      <Statement index="01" eyebrow="Fit" title="When a brief [fits]" art="camera">
         <p>
-          The campaign conversation starts with your audience, your channels and examples of your work. A good fit depends on who you reach, the content you make and whether the assignment makes sense for your audience.
+          It starts with your audience, your channels and your work. A good fit makes sense for the people who follow you.
         </p>
       </Statement>
 
@@ -72,15 +75,15 @@ export default function ForCreatorsPage() {
         <IconCards tone="dark" items={settle} className="mt-12 lg:mt-16" />
       </Section>
 
-      <Statement index="03" eyebrow="Delivery" title="After you [publish]">
+      <Statement index="03" eyebrow="Delivery" title="After you [publish]" art="link">
         <p>
-          Keep the live link and the evidence requested in your brief. If a post moves, a tracking link fails or instructions change, tell the campaign contact so the delivery record can be corrected. The agreed records support the performance review and payout process.
+          Keep the live link and the evidence in your brief. If a post moves or a link breaks, tell your campaign contact.
         </p>
       </Statement>
 
       <FinalCTA
         title="Introduce [yourself]"
-        body="Send a public profile or portfolio link, the audience you create for and the campaign work that interests you. We review enquiries for fit with campaign briefs. An enquiry does not guarantee an assignment."
+        body="Send a profile or portfolio link and the audience you create for. An enquiry does not guarantee an assignment."
         actions={<Button href={links.creatorEnquiry} variant="primaryOnDark" size="lg" arrow>Send a Creator Enquiry</Button>}
       />
     </>

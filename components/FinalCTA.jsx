@@ -8,7 +8,7 @@ import { links } from "@/lib/site";
 export default function FinalCTA({
   eyebrow,
   title = "What should your next campaign [deliver]?",
-  body = "Bring us the audience you want to reach and the action you want them to take. We'll help you work out which partners, evidence and payment arrangements belong in the brief.",
+  body = "Bring the audience and the action you want. We'll shape the rest of the brief with you.",
   actions,
   id,
 }) {
