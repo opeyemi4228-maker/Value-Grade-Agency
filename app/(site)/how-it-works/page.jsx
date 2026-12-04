@@ -2,51 +2,19 @@ import { pageMeta } from "@/lib/seo";
 import PageHero from "@/components/PageHero";
 import StatusPanel from "@/components/StatusPanel";
 import Section from "@/components/Section";
-import SectionHeader from "@/components/SectionHeader";
 import Reveal from "@/components/Reveal";
-import FAQ from "@/components/FAQ";
-import FinalCTA from "@/components/FinalCTA";
+import Button from "@/components/Button";
 import { cycle } from "@/lib/content";
+import { links } from "@/lib/site";
 
+// Copy: Website Handbook, Part 2, Page 6 · How It Works.
 export const metadata = pageMeta({
-  title: "How Our Creator Campaigns Work",
+  title: "How Creator Campaigns Work | Value Grade Agency",
+  absoluteTitle: true,
   description:
-    "The Value Grade Cycle: eight steps from brand brief to verified payout. See how VGA matches creators, agrees deliverables, verifies performance and pays partners against proof.",
+    "Follow a Value Grade Agency campaign from the brand brief and creator matching through analytics checks, payment approval and performance review.",
   path: "/how-it-works",
 });
-
-// Per-step detail for the full cycle on this page.
-const detail = [
-  { output: "Signed-off campaign brief with KPIs and guardrails" },
-  { output: "Verified creator shortlist with fit rationale" },
-  { output: "Agreements, approved content, published posts" },
-  { output: "Performance checked against agreed deliverables" },
-  { output: "Invoices matched to verified delivery and approved" },
-  { output: "Payouts released with receipts on file" },
-  { output: "Campaign report on delivery, performance and spend" },
-  { output: "Recommendations that shape the next brief" },
-];
-
-const roles = [
-  { role: "Brand or agency", items: ["Sets objectives and guardrails", "Approves creators and content", "Approves invoices"] },
-  { role: "Value Grade Agency", items: ["Runs the campaign cycle", "Verifies creators and results", "Administers payouts and records"] },
-  { role: "Creators & partners", items: ["Complete verification", "Deliver agreed content", "Get paid against proof"] },
-];
-
-const faqs = [
-  {
-    q: "How long does a typical campaign take to set up?",
-    a: "It depends on the scale, the number of creators and your internal approval process. We agree a timeline with you during the briefing stage, before any creator is contracted.",
-  },
-  {
-    q: "What do you need from us to start?",
-    a: "Your objectives, target audience, timelines, a budget range and any brand or compliance guidelines. We can work from an existing brief or help you build one.",
-  },
-  {
-    q: "What happens if a creator doesn't deliver?",
-    a: "Payouts are tied to verified, approved delivery. If deliverables aren't met, the agreement sets out what happens next, and we work to replace or recover the activity.",
-  },
-];
 
 export default function HowItWorksPage() {
   return (
@@ -54,28 +22,26 @@ export default function HowItWorksPage() {
       <PageHero
         path="/how-it-works"
         crumb="How It Works"
-        eyebrow="The Value Grade Cycle"
-        title="From brand brief to [verified] payout"
-        intro="Find, agree, execute, measure. Eight clear steps, each with an owner, an output and a record."
+        title="From the first brief to the next campaign [decision]"
+        intro="Every campaign starts with an agreement about the outcome, the work and the evidence. For an ongoing programme, the monthly review connects one round of activity to the next."
         aside={
           <StatusPanel
-            title="Cycle progress"
-            meta="Campaign #Q4-07"
+            title="Campaign cycle"
+            meta="Example"
             rows={[
-              ["01 Brand Brief", "Done"],
-              ["02 Creator Matching", "Done"],
-              ["03 Campaign Execution", "Done"],
-              ["04 Analytics Verification", "In progress", "orange"],
-              ["05 Invoice & Approval", "Next", "muted"],
+              ["1 · Brand brief", "Done"],
+              ["2 · Creator matching", "Done"],
+              ["3 · Campaign execution", "Done"],
+              ["4 · Analytics verification", "In progress", "orange"],
+              ["5 · Invoice and approval", "Next", "muted"],
             ]}
-            footer="Illustrative example"
+            footer="Illustration"
           />
         }
       />
 
       <Section>
-        <SectionHeader eyebrow="The campaign cycle" title="Eight steps, from brief to [payout]" />
-        <ol className="relative mt-12 lg:mt-16 grid gap-5 before:absolute before:top-2 before:bottom-2 before:left-[23px] before:w-px before:bg-gradient-to-b before:from-orange before:via-forest/20 before:to-transparent md:before:left-1/2">
+        <ol className="relative grid gap-5 before:absolute before:top-2 before:bottom-2 before:left-[23px] before:w-px before:bg-gradient-to-b before:from-orange before:via-forest/20 before:to-transparent md:before:left-1/2">
           {cycle.map((step, i) => {
             const Icon = step.icon;
             const right = i % 2 === 1;
@@ -85,47 +51,24 @@ export default function HowItWorksPage() {
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
                 <div className={right ? "md:col-start-2" : "md:text-right"}>
-                  <div className={`rounded-card bg-white p-7 ${right ? "" : "md:ml-auto"} max-w-lg`}>
-                    <p className="font-mono text-xs font-medium tracking-wider text-orange-deep">STEP 0{i + 1}</p>
-                    <h3 className="display mt-2 text-xl leading-7 text-forest md:text-2xl md:leading-8">{step.title}</h3>
-                    <p className="mt-3 text-sm leading-relaxed font-medium text-forest/70">{step.body}</p>
-                    <dl className={`mt-5 grid gap-2 border-t border-forest/10 pt-4 text-xs ${right ? "" : "md:justify-items-end"}`}>
-                      <div className="flex gap-2"><dt className="font-bold text-forest/45">Output:</dt><dd className="font-semibold text-forest/80">{detail[i].output}</dd></div>
-                    </dl>
+                  <div className={`max-w-lg rounded-card bg-white p-7 ${right ? "" : "md:ml-auto"}`}>
+                    <p className="font-mono text-xs font-medium tracking-wider text-orange-deep">{String(i + 1).padStart(2, "0")} / {String(cycle.length).padStart(2, "0")}</p>
+                    <h2 className="display mt-2 text-xl leading-7 text-forest md:text-2xl md:leading-8">
+                      {step.title}
+                    </h2>
+                    <p className="mt-3 text-[15px] leading-relaxed font-medium text-forest/70">{step.body}</p>
                   </div>
                 </div>
               </Reveal>
             );
           })}
         </ol>
-      </Section>
 
-      <Section tone="cream">
-        <SectionHeader tone="light" eyebrow="Roles" title="Everyone knows [their part]" />
-        <div className="mt-12 lg:mt-16 grid gap-4 md:grid-cols-3">
-          {roles.map((r, i) => (
-            <Reveal key={r.role} delay={i * 0.08} className={`rounded-card p-8 ${i === 1 ? "bg-forest text-soft" : "bg-white text-forest"}`}>
-              <p className={`font-mono text-xs tracking-wider uppercase ${i === 1 ? "text-orange" : "text-forest/50"}`}>{r.role}</p>
-              <ul className="mt-6 grid gap-3">
-                {r.items.map((it) => (
-                  <li key={it} className={`border-b pb-3 text-base font-semibold last:border-0 ${i === 1 ? "border-soft/10" : "border-forest/10"}`}>{it}</li>
-                ))}
-              </ul>
-            </Reveal>
-          ))}
-        </div>
+        <Reveal className="mt-16 flex flex-col justify-center gap-3 sm:flex-row">
+          <Button href={links.booking} variant="primary" size="lg" arrow>Book a Strategy Call</Button>
+          <Button href={links.proposal} variant="ghostDark" size="lg">Request a Proposal</Button>
+        </Reveal>
       </Section>
-
-      <Section>
-        <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-          <SectionHeader eyebrow="FAQ" title="Process questions, [answered]" />
-          <Reveal>
-            <FAQ items={faqs} />
-          </Reveal>
-        </div>
-      </Section>
-
-      <FinalCTA />
     </>
   );
 }

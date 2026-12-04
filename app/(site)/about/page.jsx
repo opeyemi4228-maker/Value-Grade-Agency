@@ -1,21 +1,42 @@
 import { pageMeta } from "@/lib/seo";
-import { Globe2 } from "lucide-react";
+import { FileCheck2, Target, Users } from "lucide-react";
 import PageHero from "@/components/PageHero";
 import Section from "@/components/Section";
 import SectionHeader from "@/components/SectionHeader";
 import IconCards from "@/components/IconCards";
-import CheckList from "@/components/CheckList";
 import Reveal from "@/components/Reveal";
+import Statement from "@/components/Statement";
 import Eyebrow from "@/components/Eyebrow";
+import Button from "@/components/Button";
 import FinalCTA from "@/components/FinalCTA";
-import { values } from "@/lib/content";
+import { links } from "@/lib/site";
 
+// Copy: Website Handbook, Part 2, Page 2 · About.
 export const metadata = pageMeta({
-  title: "About Value Grade Agency",
+  title: "About Value Grade Agency | Creator and Performance Marketing",
+  absoluteTitle: true,
   description:
-    "Value Grade Agency is a performance marketing and creator campaign management agency bringing structure, verification and transparency to creator marketing in African markets.",
+    "Meet Value Grade Agency and learn how we bring brand teams, agencies and creators together around clear campaign terms, approvals and evidence.",
   path: "/about",
 });
+
+const principles = [
+  {
+    icon: Users,
+    title: "Start with the audience.",
+    body: "A national brief may need different voices, languages or channels across markets. We use the audience, location and intended action to guide partner selection.",
+  },
+  {
+    icon: FileCheck2,
+    title: "Make the agreement usable.",
+    body: "A good brief answers the questions that come up on a working day. Who signs off the script? When can it go live? Which changes require approval?",
+  },
+  {
+    icon: Target,
+    title: "Show the evidence.",
+    body: "We keep a distinction between work delivered, audience response and business outcomes. Where a sale or sign-up cannot be attributed, the report should say so.",
+  },
+];
 
 export default function AboutPage() {
   return (
@@ -23,76 +44,41 @@ export default function AboutPage() {
       <PageHero
         path="/about"
         crumb="About"
-        eyebrow="About Value Grade Agency"
-        title="We exist to make creator marketing [accountable]"
-        intro="Value Grade Agency (VGA) is a performance marketing and creator campaign management agency. We run creator, influencer, affiliate and partner campaigns with clear deliverables, verified results and organised payouts."
+        title="An agency built around a simple question. What did the campaign [deliver]?"
+        intro="A creator knows their audience. A brand knows the result it needs. Value Grade Agency brings those perspectives into one brief and follows the work through to reporting and payout administration."
+        ctas={false}
       />
+
+      <Statement index="01" eyebrow="Why we exist" title="Why Value Grade Agency [exists]">
+        <p>
+          Creator marketing asks people with different responsibilities to make a promise together. A creator needs room to make work their audience recognises. A brand manager needs to know what will be published. A finance team needs to know why a payment is due. Our role is to make those expectations clear while there is still time to act on them.
+        </p>
+      </Statement>
 
       <Section tone="cream">
         <Reveal className="mx-auto max-w-4xl text-center">
-          <Eyebrow align="center">Our belief</Eyebrow>
-          <p className="display mt-6 text-2xl leading-8 text-forest md:text-3xl md:leading-10 lg:text-4xl lg:leading-[44px]">
-            Creator marketing works. It just needs the same <span className="mark-line">structure, proof and accountability</span> as every other line in the budget.
-          </p>
+          <Eyebrow align="center">Our mission</Eyebrow>
+          <blockquote className="display mt-6 text-balance text-2xl leading-8 text-forest md:text-3xl md:leading-10 lg:text-4xl lg:leading-[44px]">
+            To make creator and performance marketing in Nigeria easier to commission, measure and account for, for the organisations funding the work and the people delivering it.
+          </blockquote>
         </Reveal>
       </Section>
 
       <Section>
-        <div className="grid gap-12 lg:grid-cols-2">
-          <SectionHeader
-            eyebrow="Why we started"
-            title="Too much spend, too little [proof]"
-          />
-          <Reveal delay={0.1} className="grid gap-5 text-lg leading-relaxed font-medium text-forest/75">
-            <p>
-              Brands across Africa spend more on creators every year, yet much of it still runs on chat-thread agreements, screenshot reports and payments that are hard to trace. That is hard to defend to finance and compliance teams.
-            </p>
-            <p className="font-bold text-forest">
-              VGA was built to fix that: one structured, accountable process from brief to payout.
-            </p>
-          </Reveal>
-        </div>
+        <SectionHeader eyebrow="Our approach" title="How we [work]" />
+        <IconCards items={principles} className="mt-12 lg:mt-16" />
       </Section>
 
-      <Section tone="dark" texture="corner">
-        <SectionHeader tone="dark" eyebrow="What we stand for" title="Four principles behind [every] campaign" />
-        <IconCards tone="dark" items={values} columns={4} className="mt-12 lg:mt-16" />
-      </Section>
-
-      <Section>
-        <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-          <div>
-            <SectionHeader
-              eyebrow="African-market aware"
-              title="Built for the [markets] we work in"
-              intro="We know the platforms, creators, payment methods and regulations of the markets we work in."
-            />
-            <Reveal delay={0.1}>
-              <CheckList
-                className="mt-8"
-                items={[
-                  "Creator networks across key categories and platforms",
-                  "Campaigns designed for local audiences and cultural moments",
-                  "Processes that fit regulated industries",
-                  "Payout administration with clear records",
-                ]}
-              />
-            </Reveal>
-          </div>
-          <Reveal delay={0.1} className="relative grid aspect-square place-items-center overflow-hidden rounded-panel bg-forest">
-            <div className="grid-lines absolute inset-0" aria-hidden="true" />
-            <div className="absolute size-[70%] rounded-full border border-soft/10" aria-hidden="true" />
-            <div className="absolute size-[48%] rounded-full border border-soft/10" aria-hidden="true" />
-            <div className="absolute size-[26%] rounded-full border border-orange/40 bg-orange/10" aria-hidden="true" />
-            <Globe2 className="relative size-14 text-orange" aria-hidden="true" />
-            {[["18%", "22%"], ["70%", "30%"], ["30%", "75%"], ["78%", "68%"], ["50%", "12%"]].map(([l, t], i) => (
-              <span key={i} className="animate-pulse-dot absolute size-2.5 rounded-full bg-orange" style={{ left: l, top: t, animationDelay: `${i * 0.4}s` }} aria-hidden="true" />
-            ))}
-          </Reveal>
-        </div>
-      </Section>
-
-      <FinalCTA />
+      <FinalCTA
+        title="Where we [fit]"
+        body="We work with brand and enterprise teams commissioning programmes, agencies delivering client campaigns, and creators and performance partners carrying out the work. An engagement can start with a single launch or the design of a recurring programme."
+        actions={
+          <>
+            <Button href="/how-it-works" variant="primaryOnDark" size="lg" arrow>See How It Works</Button>
+            <Button href={links.booking} variant="ghostLight" size="lg">Book a Strategy Call</Button>
+          </>
+        }
+      />
     </>
   );
 }

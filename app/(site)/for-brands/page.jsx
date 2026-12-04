@@ -1,45 +1,47 @@
 import { pageMeta } from "@/lib/seo";
-import { BarChart3, Building2, FileCheck2, Landmark, Megaphone, ShieldCheck, Target, Users, Wallet } from "lucide-react";
+import { ClipboardList, FileCheck2, LineChart, Megaphone, Receipt, UserPlus, Users } from "lucide-react";
 import PageHero from "@/components/PageHero";
 import StatusPanel from "@/components/StatusPanel";
 import Section from "@/components/Section";
 import SectionHeader from "@/components/SectionHeader";
 import IconCards from "@/components/IconCards";
-import ComparisonTable from "@/components/ComparisonTable";
-import CheckList from "@/components/CheckList";
-import Reveal from "@/components/Reveal";
-import FAQ from "@/components/FAQ";
+import Statement from "@/components/Statement";
+import Button from "@/components/Button";
 import FinalCTA from "@/components/FinalCTA";
+import { links } from "@/lib/site";
 
+// Copy: Website Handbook, Part 2, Page 3 · For Brands.
 export const metadata = pageMeta({
-  title: "Influencer & Creator Marketing for Brands",
+  title: "Influencer Campaign Management for Brands | Value Grade Agency",
+  absoluteTitle: true,
   description:
-    "Creator and influencer campaigns for brands that need agreed deliverables, verified performance, transparent reporting and audit-ready payouts. Built for telecoms, banks, fintech and FMCG.",
+    "Plan a product launch, referral campaign or ambassador programme with a clear record of creator deliverables, approvals, results and fees.",
   path: "/for-brands",
 });
 
 const outcomes = [
-  { icon: Target, title: "Campaigns built on outcomes", body: "Planned around the KPIs you report on." },
-  { icon: Users, title: "The right creators, verified", body: "Matched on audience fit and checked before go-live." },
-  { icon: FileCheck2, title: "Deliverables in writing", body: "Every post and usage right agreed upfront." },
-  { icon: BarChart3, title: "Reporting you can defend", body: "Verified analytics, not screenshots." },
-  { icon: Wallet, title: "One invoice, organised payouts", body: "Creators paid against approved delivery, with records." },
-  { icon: ShieldCheck, title: "Brand safety by default", body: "Content and creators screened against your guardrails." },
+  {
+    icon: Megaphone,
+    title: "For a product launch",
+    body: "The question may be whether the message reached the intended audience. Agree the markets, content formats and reach or view measures before selecting creators.",
+  },
+  {
+    icon: UserPlus,
+    title: "For customer acquisition",
+    body: "Define the action that matters. If the goal is completed sign-ups, agree how your team will confirm completion and how referrals will be attributed.",
+  },
+  {
+    icon: Users,
+    title: "For an ambassador programme",
+    body: "Decide what each partner owns across the cycle. A consistent brief and reporting format lets regional teams compare delivery and spot gaps.",
+  },
 ];
 
-const faqs = [
-  {
-    q: "What kind of brands does VGA work with?",
-    a: "We are built for brands that need accountability in creator marketing, including telecoms operators, banks, fintech companies, FMCG brands and large consumer businesses operating in African markets.",
-  },
-  {
-    q: "Do we approve the creators and the content?",
-    a: "Yes. You approve the creator shortlist and content goes through an agreed review step before it is published. Approvals are logged so there is a clear record of who signed off and when.",
-  },
-  {
-    q: "How do you report results?",
-    a: "Results are tracked against the deliverables and KPIs agreed at the start, verified through analytics, and shared in a structured report covering delivery, performance and spend.",
-  },
+const takeaways = [
+  { icon: ClipboardList, title: "A campaign plan", body: "An audience definition, partner selection criteria, deliverables, approval owners and a measurement plan." },
+  { icon: FileCheck2, title: "A delivery record", body: "The agreed work, approved changes and evidence of publication, organised by partner." },
+  { icon: LineChart, title: "A performance review", body: "Results against the objective, the limits of the available data and a recommendation for the next round of spend." },
+  { icon: Receipt, title: "A payment record", body: "Agreed fees linked to the work under review, with exceptions visible before settlement." },
 ];
 
 export default function ForBrandsPage() {
@@ -48,83 +50,56 @@ export default function ForBrandsPage() {
       <PageHero
         path="/for-brands"
         crumb="For Brands"
-        eyebrow="For marketing, brand and growth teams"
-        title="Creator campaigns your whole business can [stand behind]"
-        intro="We agree the deliverables, verify the creators and the results, and pay partners against proof. Every naira is accounted for."
+        title="Know what your creator budget [delivers]"
+        intro="Before you commission a campaign, decide what success would look like. We help you select partners, agree the work and give marketing, procurement and finance a clear record of delivery."
+        ctas={
+          <>
+            <Button href={links.proposal} variant="primary" size="lg" arrow>Request a Proposal</Button>
+            <Button href={links.booking} variant="ghostDark" size="lg">Book a Strategy Call</Button>
+          </>
+        }
         aside={
           <StatusPanel
-            title="Campaign checklist"
-            meta="Q4 · Launch"
+            title="What your team receives"
+            meta="Example"
             rows={[
-              ["Brief approved by brand", "Done"],
-              ["24 creators verified", "Verified"],
-              ["Deliverables agreed", "Agreed"],
-              ["Content review", "In review", "orange"],
-              ["Verified report", "Scheduled", "muted"],
+              ["Campaign plan", "Agreed"],
+              ["Delivery record", "Organised"],
+              ["Performance review", "In review", "orange"],
+              ["Payment record", "Linked"],
             ]}
-            footer="Illustrative example"
+            footer="Illustration"
           />
         }
       />
 
       <Section>
-        <SectionHeader eyebrow="Benefits" title="What brands [get]" />
+        <SectionHeader eyebrow="Start here" title="Choose the outcome [first]" />
         <IconCards items={outcomes} className="mt-12 lg:mt-16" />
       </Section>
 
-      <Section tone="cream">
-        <SectionHeader tone="light" eyebrow="Compare" title="Why brands choose [VGA]" />
-        <Reveal className="mt-12 lg:mt-16">
-          <ComparisonTable />
-        </Reveal>
+      <Section tone="dark" texture="corner">
+        <SectionHeader tone="dark" eyebrow="What you receive" title="What you can take back to your [team]" />
+        <IconCards tone="dark" items={takeaways} columns={4} className="mt-12 lg:mt-16" />
       </Section>
 
-      <Section id="enterprise">
-        <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-          <div>
-            <SectionHeader
-              eyebrow="For enterprises"
-              title="Enterprise programmes designed for [scale] and scrutiny"
-              intro="Creator programmes built to pass procurement, legal, compliance and finance."
-            />
-            <Reveal delay={0.1}>
-              <CheckList
-                className="mt-8"
-                items={[
-                  "Programmes across brands, products or regions",
-                  "Creator KYC and documentation support",
-                  "Approvals mapped to your sign-off chain",
-                  "Audit-ready payout records and reporting",
-                ]}
-              />
-            </Reveal>
-          </div>
-          <Reveal delay={0.1} className="grid grid-cols-2 gap-4">
-            {[
-              { icon: Landmark, label: "Banking & fintech" },
-              { icon: Building2, label: "Telecoms" },
-              { icon: Megaphone, label: "FMCG" },
-              { icon: Users, label: "Large enterprise" },
-            ].map(({ icon: Icon, label }, i) => (
-              <div key={label} className={`flex aspect-square flex-col justify-between rounded-card p-6 ${i === 0 || i === 3 ? "bg-forest text-soft" : "bg-white text-forest"}`}>
-                <Icon className="size-8 text-orange" aria-hidden="true" />
-                <p className="display text-xl leading-7 md:text-2xl md:leading-8">{label}</p>
-              </div>
-            ))}
-          </Reveal>
-        </div>
-      </Section>
+      <Statement id="enterprise" eyebrow="Enterprise" title="Buying for an [enterprise]?">
+        <p>
+          Bring your procurement requirements, brand guidelines and internal approval steps into the first conversation. We can shape the programme around the people who commission the work, those who clear it for publication and those who authorise payment.
+        </p>
+        <Button href={links.enterprise} variant="dark" size="lg" arrow className="mt-8">Discuss an Enterprise Programme</Button>
+      </Statement>
 
-      <Section tone="cream">
-        <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-          <SectionHeader eyebrow="FAQ" title="Brand questions, [answered]" />
-          <Reveal>
-            <FAQ items={faqs} />
-          </Reveal>
-        </div>
-      </Section>
-
-      <FinalCTA />
+      <FinalCTA
+        title="Tell us what you are [planning]"
+        body="Share your audience, target markets, timing and intended outcome. If the brief is still taking shape, start with a strategy call."
+        actions={
+          <>
+            <Button href={links.proposal} variant="primaryOnDark" size="lg" arrow>Request a Proposal</Button>
+            <Button href={links.booking} variant="ghostLight" size="lg">Book a Strategy Call</Button>
+          </>
+        }
+      />
     </>
   );
 }

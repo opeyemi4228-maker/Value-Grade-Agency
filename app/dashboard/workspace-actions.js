@@ -227,7 +227,7 @@ export async function quickPayAction(_prev, form) {
       return { error: "This is above VGA's high-value threshold. Tick “Confirm high-value payment” and send again.", needsConfirm: true };
     }
     // A timeout or 5xx may still have gone through: keep the hold and let the user re-check it.
-    const definitive = err.status && err.status < 500;
+    const definitive = err.status >= 400 && err.status < 500 && ![408, 409, 429].includes(err.status);
     await settlePayment(payment, { status: definitive ? "failed" : "unknown", error: String(err.message).slice(0, 300) });
     console.error("[workspace] quickPay", err);
     revalidatePath("/dashboard/payouts");
@@ -282,7 +282,7 @@ export async function sendPayoutsAction(_prev, form) {
     for (const r of res.results || []) {
       const payment = byCcr[r.campaignCreatorRecordId];
       if (!payment) continue;
-      await settlePayment(payment, r.status === "PAID" ? { status: "paid", gradeRef: r.payoutId } : { status: "failed", error: r.reason || "Not paid" });
+      await settlePayment(payment, r.status === "PAID" ? { status: "paid", gradeRef: r.payoutId } : { status: r.status === "FAILED" ? "failed" : "unknown", error: r.reason || "Payment not confirmed" });
     }
     await recordActivity("payment", `${user.name} sent ${res.paidCount} campaign payout${res.paidCount === 1 ? "" : "s"}`).catch(() => {});
     revalidatePath("/dashboard", "layout");
@@ -292,7 +292,7 @@ export async function sendPayoutsAction(_prev, form) {
       : { ok: true, message: `${res.paidCount} payout${res.paidCount === 1 ? "" : "s"} sent.` };
   } catch (err) {
     console.error("[workspace] sendPayouts", err);
-    const definitive = err.status && err.status < 500 && err.status !== 409;
+    const definitive = err.status >= 400 && err.status < 500 && ![408, 409, 429].includes(err.status);
     for (const p of reserved.payments) await settlePayment(p, { status: definitive || err.code === "APPROVAL_REQUIRED" ? "failed" : "unknown", error: String(err.message).slice(0, 300) });
     revalidatePath("/dashboard/payouts");
     if (err.code === "APPROVAL_REQUIRED") return { error: "VGA requires approval for payouts right now. Your VGA lead will send these through the approval queue." };
@@ -335,4 +335,32 @@ export async function requestTopUpAction(_prev, form) {
   }).catch((err) => console.error("[workspace] topup email", err));
   revalidatePath("/dashboard/wallet");
   return { ok: true, message: "Request sent. VGA will send you an invoice; your balance updates once payment is received." };
+}
+
+// ---- Campaign brief -------------------------------------------------------------------
+// Saved to Grade as Markdown. The revision id we loaded is sent back, so two people editing at
+// once can't silently overwrite each other: Grade answers 409 BRIEFING_CHANGED instead.
+
+export async function saveBriefAction(_prev, form) {
+  const { user, error } = await workspaceUser("edit");
+  if (error) return { error };
+  const campaignId = clean(form.get("campaignId"), 100);
+  if (!owned(user, campaignId)) return { error: "Campaign not found." };
+  if (await rateLimited(`brief:${user.id}`, 30, 10 * 60_000)) return { error: "Too many saves. Please wait a moment." };
+  const raw = typeof form.get("markdown") === "string" ? form.get("markdown") : "";
+  if (raw.length > grade.BRIEF_MAX) return { error: `The brief is too long (${raw.length.toLocaleString("en-GB")} of ${grade.BRIEF_MAX.toLocaleString("en-GB")} characters).` };
+  const markdown = clean(raw, grade.BRIEF_MAX, { multiline: true });
+  const baseRevisionId = clean(form.get("baseRevisionId"), 200) || null;
+
+  let saved;
+  try {
+    saved = await grade.saveBriefing(campaignId, markdown, baseRevisionId);
+  } catch (err) {
+    if (err.code === "BRIEFING_CHANGED") return { error: "Someone else updated this brief while you were editing. Copy your text, reload the page and apply your changes again.", conflict: true };
+    if (err.code === "BRIEFING_INVALID" || err.code === "BRIEFING_TOO_LONG" || err.status === 413) return { error: "Grade couldn't accept this brief: tables can have at most 8 columns and 100 rows, and the brief at most 100,000 characters." };
+    console.error("[workspace] saveBriefing", err);
+    return { error: gradeMessage(err, "Grade couldn't save the brief right now. Please try again.") };
+  }
+  revalidatePath(`/dashboard/campaigns/${encodeURIComponent(campaignId)}`);
+  return { ok: true, message: saved?.changed === false ? "No changes to save." : markdown ? "Brief saved." : "Brief cleared.", revisionId: saved?.revisionId || null };
 }

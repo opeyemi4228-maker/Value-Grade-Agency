@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { getUser } from "@/lib/auth/session";
+import { canSeeData, getUser } from "@/lib/auth/session";
 import * as grade from "@/lib/grade/client";
 
 // VGA's agency wallet statement. Staff only: it covers every client.
 export async function GET(request) {
   const user = await getUser();
-  if (!user?.is_staff) return NextResponse.json({ error: "Not found." }, { status: 404 });
+  if (!user?.is_staff || !canSeeData(user)) return NextResponse.json({ error: "Not found." }, { status: 404 });
   const format = request.nextUrl.searchParams.get("format") === "pdf" ? "pdf" : "csv";
   const to = new Date();
   const from = new Date(to.getTime() - 90 * 86_400_000);

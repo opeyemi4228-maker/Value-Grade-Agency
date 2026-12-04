@@ -1,7 +1,7 @@
 import PortalShell from "@/components/portal/PortalShell";
 import { canSeeData, requireUser } from "@/lib/auth/session";
 import * as grade from "@/lib/grade/client";
-import { clientApprovals, clientCampaigns, creatorEmail, money } from "@/lib/portal";
+import { clientApprovals, clientCampaigns, clientDisputes, creatorEmail, money } from "@/lib/portal";
 
 export const metadata = {
   title: { default: "Dashboard", template: "%s | VGA Portal" },
@@ -12,19 +12,28 @@ export const metadata = {
 // Each lookup fails soft, so a Grade hiccup never blocks the portal from rendering.
 async function shellData(user) {
   if (user.type === "client") {
-    const [approvals, campaigns] = await Promise.all([
+    const [approvals, campaigns, disputes] = await Promise.all([
       clientApprovals(user).catch(() => []),
       clientCampaigns(user).catch(() => []),
+      clientDisputes(user, "open").catch(() => []), // empty while Grade has disputes switched off
     ]);
     return {
       pending: approvals.length,
       campaigns: campaigns.map(({ campaign: c }) => ({ id: c.campaignId, name: c.campaignName })),
-      notices: approvals.slice(0, 6).map((a) => ({
-        id: a.id,
-        title: `${a.creatorName} · ${money(a.amount, a.currency)} awaiting approval`,
-        body: a.description,
-        href: "/dashboard/approvals",
-      })),
+      notices: [
+        ...disputes.slice(0, 3).map((d) => ({
+          id: `dispute-${d.id}`,
+          title: `${d.creatorName || "A creator"} disputed a payout`,
+          body: d.campaignName ? `${d.campaignName} · waiting for your reply` : "Waiting for your reply",
+          href: `/dashboard/disputes/${encodeURIComponent(d.id)}`,
+        })),
+        ...approvals.slice(0, 6).map((a) => ({
+          id: a.id,
+          title: `${a.creatorName} · ${money(a.amount, a.currency)} awaiting approval`,
+          body: a.description,
+          href: "/dashboard/approvals",
+        })),
+      ],
     };
   }
   const kyc = await grade.kycStatus(creatorEmail(user)).catch(() => null);

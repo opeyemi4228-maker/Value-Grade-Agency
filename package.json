@@ -8,17 +8,19 @@
   },
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
+    "build": "node scripts/check-production.mjs --vercel-build && next build --webpack",
     "start": "next start",
     "lint": "eslint .",
-    "test": "node --conditions=react-server --import ./tests/register.mjs --test \"tests/*.test.js\""
+    "test": "node --conditions=react-server --import ./tests/register.mjs --test \"tests/*.test.js\"",
+    "check:production": "node scripts/check-production.mjs",
+    "build:turbo": "node scripts/check-production.mjs --vercel-build && next build"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.3.16",
     "clsx": "^2.1.1",
     "lucide-react": "^1.66.0",
     "motion": "^12.43.0",
-    "next": "^16.4.4",
+    "next": "^16.4.6",
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -27,7 +29,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^16.4.4",
+    "eslint-config-next": "^16.4.6",
     "postcss": "^8.5.32",
     "tailwindcss": "^4.3.3"
   }

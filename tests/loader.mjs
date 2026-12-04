@@ -3,6 +3,7 @@
 const ROOT = new URL("../", import.meta.url);
 
 export async function resolve(specifier, context, next) {
+  if (/^next\/[^.]+$/.test(specifier)) specifier += ".js";
   if (specifier.startsWith("@/")) specifier = new URL(specifier.slice(2), ROOT).href;
   try {
     return await next(specifier, context);

@@ -6,12 +6,13 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import clsx from "clsx";
 import { Cookie, X } from "lucide-react";
 import { OPEN_SETTINGS_EVENT, readConsent, saveConsent } from "@/lib/consent";
+import { hasOptionalTools, optionalCategories } from "@/lib/cookies";
 
-const categories = [
-  { key: "essential", title: "Essential", body: "Keep the site secure and working, and remember this choice. Always on.", locked: true },
-  { key: "analytics", title: "Analytics", body: "Anonymous visit statistics that help us improve the website." },
-  { key: "marketing", title: "Marketing", body: "Measure our campaigns and show relevant content on other platforms." },
-];
+// Wording from the Website Handbook, Part 3 ("Cookie consent banner" and "Cookie settings panel").
+// The banner appears only when an optional tool is configured; Cookie Settings in the footer
+// always reopens the panel.
+const NONE = { analytics: false };
+const ALL = { analytics: true };
 
 function Toggle({ checked, onChange, disabled, label }) {
   return (
@@ -35,23 +36,23 @@ function Toggle({ checked, onChange, disabled, label }) {
   );
 }
 
-const btn = "inline-flex h-11 flex-1 items-center justify-center rounded-xl px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-300 sm:h-12 sm:px-5 sm:text-sm";
+const btn = "inline-flex h-11 flex-1 basis-auto items-center justify-center rounded-xl px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-300 sm:h-12 sm:px-5 sm:text-sm";
 
 export default function CookieConsent() {
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [customise, setCustomise] = useState(false);
-  const [prefs, setPrefs] = useState({ analytics: false, marketing: false });
+  const [prefs, setPrefs] = useState(NONE);
   const panel = useRef(null);
 
   useEffect(() => {
     const saved = readConsent();
-    if (saved) setPrefs({ analytics: saved.analytics, marketing: saved.marketing });
-    else setOpen(true);
+    if (saved) setPrefs({ analytics: saved.analytics });
+    else if (hasOptionalTools) setOpen(true);
 
     const reopen = () => {
       const current = readConsent();
-      if (current) setPrefs({ analytics: current.analytics, marketing: current.marketing });
+      if (current) setPrefs({ analytics: current.analytics });
       setCustomise(true);
       setOpen(true);
     };
@@ -69,6 +70,15 @@ export default function CookieConsent() {
     setOpen(false);
     setCustomise(false);
   };
+
+  const close = () => {
+    setOpen(false);
+    setCustomise(false);
+  };
+
+  const tools = optionalCategories.map((c) => c.provider).join(" and ");
+  const purposes = optionalCategories.map((c) => c.purpose).join(" and to ");
+  const canClose = !hasOptionalTools || Boolean(readConsent());
 
   return (
     <AnimatePresence>
@@ -94,64 +104,78 @@ export default function CookieConsent() {
                   <Cookie className="size-5" aria-hidden="true" />
                 </span>
                 <h2 id="cookie-title" className="text-lg leading-7 font-semibold tracking-[-0.02em] sm:text-xl">
-                  {customise ? "Cookie preferences" : "We value your privacy"}
+                  {customise ? "Choose which cookies to allow" : "Your cookie choices"}
                 </h2>
               </div>
-              {customise && readConsent() && (
-                <button type="button" onClick={() => setOpen(false)} aria-label="Close cookie preferences" className="grid size-9 place-items-center rounded-full text-forest/50 transition-colors hover:bg-soft hover:text-forest">
+              {customise && canClose && (
+                <button type="button" onClick={close} aria-label="Close cookie settings" className="grid size-9 place-items-center rounded-full text-forest/50 transition-colors hover:bg-soft hover:text-forest">
                   <X className="size-4" />
                 </button>
               )}
             </div>
 
-            <p id="cookie-body" className="mt-3 text-sm leading-relaxed font-medium text-forest/70 sm:mt-4 sm:text-[15px]">
-              {customise
-                ? "Choose which cookies we can use. You can change this at any time from the footer."
-                : "We use cookies to run this site and, with your consent, to understand how it is used and improve it."}{" "}
-              <Link href="/privacy" className="font-semibold text-forest underline decoration-orange decoration-2 underline-offset-4 hover:text-orange-deep">
-                Privacy policy
+            {customise ? (
+              <>
+                <ul id="cookie-body" className="mt-5 divide-y divide-forest/8 rounded-2xl border border-forest/10 bg-soft/60">
+                  <li className="flex items-center gap-4 px-4 py-3 sm:py-4">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-bold">Necessary cookies <span className="font-semibold text-forest/50">· Always active</span></p>
+                      <p className="mt-0.5 text-[13px] leading-snug text-forest/60">These support website security, form protection and remembering your cookie choices.</p>
+                    </div>
+                    <Toggle label="Necessary cookies" checked disabled onChange={() => {}} />
+                  </li>
+                  {optionalCategories.map((c) => (
+                    <li key={c.key} className="flex items-center gap-4 px-4 py-3 sm:py-4">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-bold">{c.title} <span className="font-semibold text-forest/50">· Off until selected</span></p>
+                        <p className="mt-0.5 text-[13px] leading-snug text-forest/60">{c.provider} uses these tools to {c.purpose}.</p>
+                      </div>
+                      <Toggle label={`${c.title} cookies`} checked={Boolean(prefs[c.key])} onChange={(v) => setPrefs((p) => ({ ...p, [c.key]: v }))} />
+                    </li>
+                  ))}
+                </ul>
+                {!hasOptionalTools && (
+                  <p className="mt-4 text-[13px] leading-relaxed font-medium text-forest/65">This website currently uses only necessary tools, so there is nothing to switch on or off.</p>
+                )}
+              </>
+            ) : (
+              <p id="cookie-body" className="mt-3 text-sm leading-relaxed font-medium text-forest/70 sm:mt-4 sm:text-[15px]">
+                Value Grade Agency uses necessary cookies to keep this website working. With your permission, we also use {tools} to {purposes}. You can change your choice at any time in Cookie Settings.
+              </p>
+            )}
+
+            <p className="mt-3 text-sm">
+              <Link href="/cookie-policy" className="font-semibold text-forest underline decoration-orange decoration-2 underline-offset-4 hover:text-orange-deep">
+                Read our Cookie Policy
               </Link>
             </p>
 
-            {customise && (
-              <ul className="mt-5 divide-y divide-forest/8 rounded-2xl border border-forest/10 bg-soft/60">
-                {categories.map(({ key, title, body, locked }) => (
-                  <li key={key} className="flex items-center gap-4 px-4 py-3 sm:py-4">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-bold">{title}</p>
-                      <p className="mt-0.5 text-[13px] leading-snug text-forest/60">{body}</p>
-                    </div>
-                    <Toggle
-                      label={`${title} cookies`}
-                      checked={locked ? true : prefs[key]}
-                      disabled={locked}
-                      onChange={(v) => setPrefs((p) => ({ ...p, [key]: v }))}
-                    />
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            <div className="mt-5 flex gap-2 sm:mt-6 sm:gap-2.5">
+            <div className="mt-5 flex flex-wrap gap-2 sm:mt-6 sm:gap-2.5">
               {customise ? (
-                <>
-                  <button type="button" onClick={() => decide(prefs)} className={clsx(btn, "border-2 border-forest text-forest hover:bg-forest hover:text-soft")}>
-                    Save preferences
+                hasOptionalTools ? (
+                  <>
+                    <button type="button" onClick={() => decide(prefs)} className={clsx(btn, "bg-forest text-soft hover:bg-ink")}>
+                      Save My Choices
+                    </button>
+                    <button type="button" onClick={() => decide(NONE)} className={clsx(btn, "border-2 border-forest text-forest hover:bg-forest hover:text-soft")}>
+                      Reject Optional Cookies
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" onClick={close} className={clsx(btn, "bg-forest text-soft hover:bg-ink")}>
+                    Close
                   </button>
-                  <button type="button" onClick={() => decide({ analytics: true, marketing: true })} className={clsx(btn, "bg-orange text-ink hover:bg-forest hover:text-soft")}>
-                    Accept All
-                  </button>
-                </>
+                )
               ) : (
                 <>
+                  <button type="button" onClick={() => decide(ALL)} className={clsx(btn, "bg-forest text-soft hover:bg-ink")}>
+                    Accept Optional Cookies
+                  </button>
+                  <button type="button" onClick={() => decide(NONE)} className={clsx(btn, "border-2 border-forest text-forest hover:bg-forest hover:text-soft")}>
+                    Reject Optional Cookies
+                  </button>
                   <button type="button" onClick={() => setCustomise(true)} className={clsx(btn, "border-2 border-forest/20 text-forest hover:border-forest")}>
-                    Customise
-                  </button>
-                  <button type="button" onClick={() => decide({ analytics: false, marketing: false })} className={clsx(btn, "bg-forest text-soft hover:bg-ink")}>
-                    Reject All
-                  </button>
-                  <button type="button" onClick={() => decide({ analytics: true, marketing: true })} className={clsx(btn, "bg-orange text-ink hover:bg-forest hover:text-soft")}>
-                    Accept All
+                    Manage Choices
                   </button>
                 </>
               )}

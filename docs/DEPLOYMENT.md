@@ -14,7 +14,7 @@ For the developer deploying the site to Vercel. Work through it top to bottom. E
 
 ## 2. Environment variables (Vercel → Settings → Environment Variables)
 
-**Required.** The server logs a `[config]` warning at startup for any that are missing.
+**Required.** Run `npm run check:production` with the deployment environment before routing live traffic. It exits nonzero for missing or unsafe settings; no secret values are printed. This validates configuration, not service connectivity. Production database access requires Postgres on every host. The server logs a `[config]` warning at startup for any that are missing.
 
 ```
 NEXT_PUBLIC_SITE_URL=https://www.valuegradeagency.com
@@ -74,3 +74,24 @@ To change the schema, **append** a migration with the next id. Never edit or reo
 - The admin sign-in is one shared password. Individual staff accounts with 2FA are planned (A13).
 - The Grade read cache is per server instance (seconds to minutes). A shared cache (Redis) is only needed at much higher traffic (A7).
 - There is no error-tracking service yet. Adding Sentry is recommended once live (A5).
+
+## Vercel release gate (19 November 2026)
+
+The repository sets the Next.js framework, `npm ci`, and `npm run build` in `vercel.json`.
+The standard build uses Webpack, which passed production compilation and prerendering in review.
+When `VERCEL_ENV=production`, it first validates the required service configuration and stops on errors.
+Preview builds remain available without production credentials; authenticated previews still need an isolated Postgres database.
+Use Node.js 22 in Vercel Project Settings, matching CI. Keep System Environment Variables exposed.
+See [Vercel's environment documentation](https://vercel.com/docs/environment-variables/system-environment-variables).
+
+Set all variables listed in `.env.example` as required for production in the **Production** scope.
+Use separate sandbox credentials and a separate database in **Preview**. Keep deployment protection enabled for previews.
+Never reuse the live database for a demo preview. Keep secrets in Vercel settings, not Git or chat.
+
+Payment replay is disabled unless `GRADE_IDEMPOTENCY_TTL_SECONDS` is set to the retention guaranteed by Grade.
+Do not guess this value. The app stops replaying one minute before that retention expires and retains the client hold
+for manual investigation. Confirm the original transaction in Grade before any manual refund or replacement payment.
+
+Required service checks before launch: Postgres connectivity and backup restore, verified Resend sender and actual
+verification/reset delivery, Grade sandbox payment and timeout/replay tests, and authenticated cron execution.
+The repository does not contain these production credentials, and a passing build cannot certify these services.

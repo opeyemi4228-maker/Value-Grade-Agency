@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import clsx from "clsx";
 import {
   BadgeCheck, BarChart3, Bell, CheckSquare, CornerDownLeft, FileBarChart2, FileText, FolderKanban, LayoutDashboard,
-  LifeBuoy, LogOut, Menu, PanelLeft, Plus, Radar, Rocket, Search, Send, Settings, Users, Wallet, X, Zap, ChevronDown,
+  LifeBuoy, LogOut, Menu, MessageSquareWarning, PanelLeft, Plus, Radar, Rocket, Search, Send, Settings, Users, Wallet, X, Zap, ChevronDown,
 } from "lucide-react";
 import Logo, { LogoMark } from "../Logo";
 import { logOut } from "@/app/(auth)/actions";
@@ -32,6 +32,7 @@ function navFor(user) {
         { href: "/dashboard/approvals", label: "Approvals", icon: CheckSquare, badge: true },
         { href: "/dashboard/payouts", label: "Payouts", icon: Send },
         ...(user.canPay ? [{ href: "/dashboard/quick-pay", label: "Quick pay", icon: Zap }] : []),
+        { href: "/dashboard/disputes", label: "Disputes", icon: MessageSquareWarning },
         { href: "/dashboard/wallet", label: "Wallet", icon: Wallet },
       ],
     },
@@ -240,7 +241,7 @@ function AccountMenu({ user, initials }) {
           <Link href="/dashboard/settings" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13.5px] font-medium text-forest/75 hover:bg-forest/[0.04] hover:text-forest">
             <Settings className="size-4 text-forest/45" aria-hidden="true" /> Settings
           </Link>
-          <Link href="/contact?intent=general" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13.5px] font-medium text-forest/75 hover:bg-forest/[0.04] hover:text-forest">
+          <Link href="/contact#enquiry" onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13.5px] font-medium text-forest/75 hover:bg-forest/[0.04] hover:text-forest">
             <LifeBuoy className="size-4 text-forest/45" aria-hidden="true" /> Help &amp; support
           </Link>
           <form action={logOut}>
@@ -296,7 +297,7 @@ export default function PortalShell({ user, linked, pending = 0, demo, campaigns
       ...groups.flatMap(({ group, items }) => items.map((i) => ({ label: i.label, href: i.href, icon: i.icon, group: `Page${group ? ` · ${group}` : ""}` }))),
       { label: SETTINGS.label, href: SETTINGS.href, icon: SETTINGS.icon, group: "Page · Account" },
       ...campaigns.map((c) => ({ label: c.name, href: `/dashboard/campaigns/${encodeURIComponent(c.id)}`, icon: FolderKanban, group: "Campaign" })),
-      { label: "Contact your VGA lead", href: "/contact?intent=general", icon: LifeBuoy, group: "Help" },
+      { label: "Contact your VGA lead", href: "/contact#enquiry", icon: LifeBuoy, group: "Help" },
     ],
     [groups, campaigns],
   );
@@ -317,7 +318,7 @@ export default function PortalShell({ user, linked, pending = 0, demo, campaigns
       </nav>
       <div className="mt-auto space-y-1 pt-4">
         {!rail && (
-          <Link href="/contact?intent=general" className="mb-3 block rounded-2xl bg-gradient-to-br from-forest to-emerald p-4 text-soft transition-transform hover:-translate-y-0.5">
+          <Link href="/contact#enquiry" className="mb-3 block rounded-2xl bg-gradient-to-br from-forest to-emerald p-4 text-soft transition-transform hover:-translate-y-0.5">
             <LifeBuoy className="size-5 text-orange" aria-hidden="true" />
             <span className="mt-3 block text-[14px] font-semibold tracking-[-0.01em]">Talk to your VGA lead</span>
             <span className="mt-0.5 block text-[12.5px] font-medium text-soft/60">Questions about a campaign or payout? We reply within one business day.</span>
@@ -397,7 +398,7 @@ export default function PortalShell({ user, linked, pending = 0, demo, campaigns
 
             <div className="ml-auto flex items-center gap-1.5">
               <Link
-                href={user.type === "client" ? (linked && user.canEdit ? "/dashboard/campaigns/new" : "/contact?intent=proposal") : "/contact?intent=general"}
+                href={user.type === "client" ? (linked && user.canEdit ? "/dashboard/campaigns/new" : "/contact#proposal") : "/contact#enquiry"}
                 className="hidden h-10 items-center gap-1.5 rounded-xl bg-forest px-3.5 text-[13.5px] font-medium text-soft transition-colors hover:bg-emerald md:inline-flex"
               >
                 <Plus className="size-4 text-orange" aria-hidden="true" />

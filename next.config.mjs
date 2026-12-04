@@ -5,7 +5,12 @@ const nextConfig = {
   serverExternalPackages: ["pg", "@electric-sql/pglite"],
   // Account creation moved from /signup to /onboarding. Query strings (e.g. ?as=creator) carry over.
   async redirects() {
-    return [{ source: "/signup", destination: "/onboarding", permanent: true }];
+    return [
+      { source: "/signup", destination: "/onboarding", permanent: true },
+      // Page addresses changed to the Website Handbook's sitemap (December 2026).
+      { source: "/compliance", destination: "/compliance-and-trust", permanent: true },
+      { source: "/privacy", destination: "/privacy-policy", permanent: true },
+    ];
   },
   async headers() {
     return [
@@ -16,12 +21,19 @@ const nextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
-          // A deliberately narrow CSP: it blocks clickjacking, <base> hijacking, plugins and forms
-          // posting to other sites, without restricting scripts (GA, Turnstile and Next's inline
-          // bootstrap keep working with no nonce plumbing).
+          // Blocks clickjacking, <base> hijacking, plugins, forms posting to other sites and scripts
+          // from any host but this site, Google Analytics and Cloudflare Turnstile. Inline scripts
+          // stay allowed for Next's bootstrap (no nonce plumbing); React's dev tooling needs eval.
           {
             key: "Content-Security-Policy",
-            value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'",
+            value: [
+              "frame-ancestors 'self'",
+              "base-uri 'self'",
+              "object-src 'none'",
+              "form-action 'self'",
+              `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"} https://www.googletagmanager.com https://challenges.cloudflare.com`,
+              ...(process.env.NODE_ENV === "production" ? ["upgrade-insecure-requests"] : []),
+            ].join("; "),
           },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           // Browsers only honour HSTS over HTTPS, so this is harmless in local development.

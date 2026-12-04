@@ -9,3 +9,8 @@ out
 
 # Admin submission store (form copies for /admin)
 /data
+
+# Vercel project metadata and pulled secrets
+.vercel
+.env.*
+!.env.example

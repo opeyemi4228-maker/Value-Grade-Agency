@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { MARK_VIEWBOX, markShapes } from "@/components/BrandMark";
 
-export const alt = "Value Grade Agency: Performance Marketing Built on Trust, Transparency, and Results";
+export const alt = "Value Grade Agency: Performance marketing built on trust, transparency and results";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -35,7 +35,7 @@ export default function OpengraphImage() {
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 66, fontWeight: 700, lineHeight: 1.08, maxWidth: 980 }}>
-            Performance Marketing Built on Trust, Transparency, and Results
+            Performance marketing built on trust, transparency and results
           </div>
           <div style={{ display: "flex", gap: 14, marginTop: 36 }}>
             {["TRUST", "TRANSPARENCY", "RESULTS"].map((s) => (

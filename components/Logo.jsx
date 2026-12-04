@@ -37,7 +37,7 @@ function Wordmark({ tone, tagline }) {
 // Horizontal lockup from the letterhead: mark | divider | wordmark.
 export default function Logo({ tone = "light", tagline = false, className }) {
   return (
-    <Link href="/" aria-label="Value Grade Agency, home" className={clsx("group inline-flex shrink-0 items-center gap-3 whitespace-nowrap", className)}>
+    <Link href="/" aria-label="Value Grade Agency home" className={clsx("group inline-flex shrink-0 items-center gap-3 whitespace-nowrap", className)}>
       <LogoMark tone={tone} className="h-9 w-auto" />
       <span className={clsx("h-8 w-px", tone === "light" ? "bg-soft/30" : "bg-forest/25")} aria-hidden="true" />
       <Wordmark tone={tone} tagline={tagline} />

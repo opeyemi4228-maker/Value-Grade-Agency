@@ -8,6 +8,7 @@ import AnalyticsFilters, { PLATFORM_LABEL } from "@/components/portal/AnalyticsF
 import { Badge, ButtonLink, Card, GradeUnavailable, PageTitle, RangePicker, Stat, Table } from "@/components/portal/ui";
 import { AddCreatorsForm, CampaignLifecycle, TrackForm } from "@/components/portal/Workspace";
 import PerformancePanel from "@/components/portal/PerformancePanel";
+import { BriefEditor } from "@/components/portal/Collab";
 
 export const metadata = { title: "Campaign" };
 
@@ -25,9 +26,16 @@ export default async function CampaignPage({ params, searchParams }) {
   const path = `/dashboard/campaigns/${encodeURIComponent(campaignId)}`;
   if (!ownsCampaign(user, campaignId)) notFound();
 
-  let detail, creators, perf;
+  let detail, creators, perf, brief, onboarding;
   try {
-    [detail, { creators }, perf] = await Promise.all([grade.getCampaign(campaignId), grade.listCampaignCreators(campaignId), performance([campaignId], { days, platform: filters.platform })]);
+    [detail, { creators }, perf, brief, onboarding] = await Promise.all([
+      grade.getCampaign(campaignId),
+      grade.listCampaignCreators(campaignId),
+      performance([campaignId], { days, platform: filters.platform }),
+      // Nice-to-haves: if either fails, the rest of the page still loads.
+      grade.getBriefing(campaignId).catch((err) => { console.error("[portal] briefing", err); return undefined; }),
+      grade.campaignOnboarding(campaignId).catch((err) => (err.code === "ONBOARDING_NOT_ENABLED" ? "off" : (console.error("[portal] onboarding", err), undefined))),
+    ]);
   } catch (err) {
     if (err.status === 404) notFound();
     console.error("[portal] campaign", err);
@@ -109,6 +117,47 @@ export default async function CampaignPage({ params, searchParams }) {
             ))}
           </Table>
         </Card>
+        <div className="mt-6 grid gap-6 xl:grid-cols-[1.2fr_1fr]">
+          <Card title="Campaign brief" subtitle={brief?.updatedAt ? `Updated ${date(brief.updatedAt)}${brief.shownToCreators ? " · shown to creators in Grade" : ""}` : "What creators should make, say and avoid"}>
+            {brief === undefined ? (
+              <p className="text-[13px] font-medium text-muted">The brief couldn&apos;t be loaded from Grade right now. Refresh to try again.</p>
+            ) : (
+              <BriefEditor campaignId={campaignId} markdown={brief.markdown || ""} revisionId={brief.revisionId} canEdit={Boolean(user.can_edit) && !completed} max={grade.BRIEF_MAX} />
+            )}
+          </Card>
+          <Card title="Creator onboarding" subtitle="Who's ready to be paid" padded={false}>
+            {onboarding === "off" ? (
+              <p className="px-5 py-8 text-center text-[13px] font-medium text-muted">Creator onboarding isn&apos;t switched on for this campaign in Grade.</p>
+            ) : !onboarding ? (
+              <p className="px-5 py-8 text-center text-[13px] font-medium text-muted">{onboarding === undefined ? "Onboarding status couldn't be loaded right now." : ""}</p>
+            ) : onboarding.length ? (
+              <ul className="divide-y divide-forest/[0.05]">
+                {onboarding.map((o) => {
+                  const pv = o.paymentVerification || {};
+                  const missing = Array.isArray(pv.missing) ? pv.missing : [];
+                  const name = creators.find((cr) => cr.creatorEmail && cr.creatorEmail === o.creatorEmail)?.creatorName;
+                  return (
+                    <li key={o.campaignCreatorRecordId || o.creatorEmail} className="px-5 py-3.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="min-w-0">
+                          <span className="block truncate text-[13.5px] font-semibold text-forest">{name || o.creatorEmail || "Creator"}</span>
+                          {name && <span className="block truncate text-[12px] text-forest/45">{o.creatorEmail}</span>}
+                        </span>
+                        {pv.verified ? <Badge status="verified">Ready to pay</Badge> : <Badge status="missing">Needs {missing.length ? missing.map((m) => ({ kyc: "ID check", tax: "tax form", agreement: "agreement" }[m] || m)).join(", ") : "setup"}</Badge>}
+                      </div>
+                      <p className="mt-1 text-[12px] font-medium text-forest/50">
+                        Invite: {{ not_sent: "not sent", sent: `sent${o.onboardingInvite?.lastSentAt ? ` ${date(o.onboardingInvite.lastSentAt)}` : ""}`, signed_up: "signed up" }[o.onboardingInviteStatus] || "—"}
+                        {" · "}Documents: {{ signed: `signed${o.campaignDocuments?.signedAt ? ` ${date(o.campaignDocuments.signedAt)}` : ""}`, new_terms: "new terms to sign", to_sign: "waiting for signature", no_terms: "no terms yet" }[o.campaignDocuments?.status] || "—"}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="px-5 py-8 text-center text-[13px] font-medium text-muted">No creators on this campaign yet.</p>
+            )}
+          </Card>
+        </div>
         {user.can_edit && !completed && (
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
             <Card title="Add creators" subtitle="By email, one or many"><AddCreatorsForm campaignId={campaignId} /></Card>

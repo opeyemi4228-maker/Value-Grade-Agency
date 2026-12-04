@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { MESSAGES } from "@/lib/formOptions";
 import { addEnquiry } from "@/lib/admin/store";
 import { clientIp, looksLikeBot, rateLimited, readJsonBody, sendMail, validateEnquiry, verifyTurnstile } from "@/lib/forms";
 
@@ -6,12 +7,12 @@ const SUBJECTS = {
   proposal: "Proposal request",
   call: "Strategy call request",
   general: "General enquiry",
-  creator: "Creator network application",
+  creator: "Creator or affiliate enquiry",
 };
 
 export async function POST(request) {
   const body = await readJsonBody(request);
-  if (!body) return NextResponse.json({ success: false, message: "Invalid request." }, { status: 400 });
+  if (!body) return NextResponse.json({ success: false, message: MESSAGES.failed }, { status: 400 });
 
   // Pretend success to bots so they don't retry.
   if (looksLikeBot(body)) return NextResponse.json({ success: true });
@@ -20,16 +21,16 @@ export async function POST(request) {
   // Per visitor, plus an overall ceiling so a flood from many addresses can't bury real leads.
   const [byIp, overall] = await Promise.all([rateLimited(`contact:${ip}`, 5, 10 * 60_000), rateLimited("contact:*", 120, 60 * 60_000)]);
   if (byIp || overall) {
-    return NextResponse.json({ success: false, message: "Too many submissions. Please try again later." }, { status: 429 });
+    return NextResponse.json({ success: false, message: "Too many submissions from this connection. Your entries are still here. Please try again later." }, { status: 429 });
   }
 
   if (!(await verifyTurnstile(body["cf-turnstile-response"], ip))) {
-    return NextResponse.json({ success: false, message: "Spam check failed. Please refresh and try again." }, { status: 400 });
+    return NextResponse.json({ success: false, message: "The security check did not complete. Your entries are still here. Please try again." }, { status: 400 });
   }
 
   const { data, errors } = validateEnquiry(body);
   if (Object.keys(errors).length) {
-    return NextResponse.json({ success: false, message: "Please check the highlighted fields.", errors }, { status: 422 });
+    return NextResponse.json({ success: false, message: MESSAGES.several, errors }, { status: 422 });
   }
 
   const ok = await sendMail({
@@ -61,7 +62,7 @@ export async function POST(request) {
   }
 
   if (!ok && !saved) {
-    return NextResponse.json({ success: false, message: "We couldn't send your message. Please email us directly." }, { status: 502 });
+    return NextResponse.json({ success: false, message: MESSAGES.failed }, { status: 502 });
   }
   return NextResponse.json({ success: true });
 }

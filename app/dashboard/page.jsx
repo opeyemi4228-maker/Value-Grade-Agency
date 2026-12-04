@@ -47,7 +47,7 @@ function Waiting({ user }) {
       title: client ? "VGA links your campaigns" : "VGA links your creator record",
       body: client ? "Your campaign lead connects your account to your live campaigns, usually within one business day." : "We match your account to the email we pay you on, usually within one business day.",
       state: verified ? "current" : "locked",
-      action: verified && <ButtonLink href="/contact?intent=general" variant="light">Tell your VGA lead you&apos;re ready</ButtonLink>,
+      action: verified && <ButtonLink href="/contact#enquiry" variant="light">Tell your VGA lead you&apos;re ready</ButtonLink>,
     },
   ];
   const done = steps.filter((s) => s.state === "done").length;
@@ -73,7 +73,7 @@ function Waiting({ user }) {
           <Card title="Need it sooner?">
             <p className="text-[13.5px] font-medium text-muted">Contact us and we&apos;ll link your account.</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <ButtonLink href="/contact?intent=general">Contact VGA</ButtonLink>
+              <ButtonLink href="/contact#enquiry">Contact VGA</ButtonLink>
               <ButtonLink href={`mailto:${site.email}`} variant="light">Email us</ButtonLink>
             </div>
           </Card>
@@ -210,7 +210,7 @@ async function ClientOverview({ user, filters }) {
                       <span className="block truncate text-[12.5px] font-medium text-muted">{a.description || `Requested ${date(a.createdAt)}`}</span>
                     </span>
                     <span className="text-[14px] font-semibold text-forest tabular-nums">{money(a.amount, a.currency)}</span>
-                    <ApprovalButtons approvalId={a.id} label={money(a.amount, a.currency)} />
+                    {(user.can_edit || user.can_pay || user.is_staff) && <ApprovalButtons approvalId={a.id} label={money(a.amount, a.currency)} />}
                   </li>
                 ))}
               </ul>
@@ -338,6 +338,35 @@ function kycSteps(kyc) {
   ];
 }
 
+// A linked creator Grade hasn't paid yet: show what's left before their first payout.
+async function NewCreator({ user, email }) {
+  const kyc = await grade.kycStatus(email).catch(() => null);
+  const verified = kyc?.kycStatus === "complete";
+  const raw = [
+    { title: "Account linked by VGA", done: true, body: `Payouts go to ${email}.` },
+    {
+      title: "Verify your identity",
+      done: verified,
+      body: verified ? "Verified" : "A quick ID and tax check with Grade, VGA's payments partner. You only do it once.",
+      action: !verified && <ButtonLink href="/dashboard/verification">Start verification <ArrowRight className="size-4" /></ButtonLink>,
+    },
+    { title: "Get added to a campaign", done: false, body: "Your VGA lead adds you to a campaign. Your posts, payouts and receipts then appear here." },
+  ];
+  const firstOpen = raw.findIndex((s) => !s.done);
+  const steps = raw.map((s, i) => ({ ...s, state: s.done ? "done" : i === firstOpen ? "current" : "locked" }));
+  return (
+    <>
+      <Greeting user={user} intro="You're all set up. Here's what happens before your first payout." />
+      <div className="mt-8 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+        <div className="rounded-2xl bg-gradient-to-b from-white to-cream/70 p-5 ring-1 ring-forest/[0.06] sm:p-6">
+          <Checklist steps={steps} />
+        </div>
+        <Card><Empty icon={Clock3} title="No payouts yet" body="Once VGA pays you, every payout and receipt shows up here." /></Card>
+      </div>
+    </>
+  );
+}
+
 async function CreatorOverview({ user }) {
   const email = creatorEmail(user);
   let total, payouts, receipts, kyc;
@@ -349,14 +378,7 @@ async function CreatorOverview({ user }) {
       grade.kycStatus(email),
     ]);
   } catch (err) {
-    if (err.status === 404) {
-      return (
-        <>
-          <Greeting user={user} />
-          <div className="mt-8"><Card><Empty icon={Clock3} title="No payouts yet" body={`We haven't paid ${email} through VGA yet. Once you're added to a campaign, it shows up here.`} /></Card></div>
-        </>
-      );
-    }
+    if (err.status === 404) return <NewCreator user={user} email={email} />;
     console.error("[portal] creator overview", err);
     return <><PageTitle title="Overview" /><div className="mt-8"><GradeUnavailable /></div></>;
   }

@@ -296,10 +296,10 @@ export function Gauge({ value, target, label }) {
         return (
           <line
             key={i}
-            x1={cx + inner * Math.cos(a)}
-            y1={cy - inner * Math.sin(a)}
-            x2={cx + outer * Math.cos(a)}
-            y2={cy - outer * Math.sin(a)}
+            x1={(cx + inner * Math.cos(a)).toFixed(2)}
+            y1={(cy - inner * Math.sin(a)).toFixed(2)}
+            x2={(cx + outer * Math.cos(a)).toFixed(2)}
+            y2={(cy - outer * Math.sin(a)).toFixed(2)}
             stroke={isTarget ? "#ff6a00" : i <= filled && filled > 0 ? (i / ticks < 0.5 ? "#62b58c" : "#0f7a52") : C.muted}
             strokeWidth={isTarget ? 3 : 4}
             strokeLinecap="round"

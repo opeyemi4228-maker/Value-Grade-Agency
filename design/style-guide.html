@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VGA Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --forest:#002F1F;--ink:#011C13;--emerald:#01402B;--orange:#FF6A00;--orange-soft:#FF8A3D;--orange-deep:#C2410C;
+  --soft:#F4F4F2;--cream:#F7F4EC;--white:#fff;--line:#E4E2DA;--muted:#78716C;
+  --r-card:1.25rem;--r-panel:1.5rem;
+  --gutter:max(clamp(1rem,4vw,3.5rem),calc((100% - 86rem)/2));
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:Montserrat,system-ui,sans-serif;background:var(--soft);color:var(--forest);letter-spacing:-.01em;-webkit-font-smoothing:antialiased;font-weight:500}
+h1,h2,h3{font-weight:600;letter-spacing:-.03em;text-wrap:balance}
+p{text-wrap:pretty}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px;border-radius:6px}
+.gutter{padding-inline:var(--gutter)}
+.mark-block{background:var(--orange);color:var(--ink);padding:0 .16em;border-radius:.2em;display:inline-block;line-height:1.18}
+.mark-line{background:linear-gradient(var(--orange),var(--orange)) no-repeat 0 94%/100% .12em}
+.eyebrow{display:flex;align-items:center;gap:.5rem;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--orange-deep)}
+.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--orange)}
+.dark .eyebrow{color:var(--orange)}
+.grid-bg{background-image:linear-gradient(to right,rgb(255 106 0/.22) 1px,transparent 1px),linear-gradient(to bottom,rgb(255 106 0/.22) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse 60% 70% at 0 0,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 60% 70% at 0 0,#000 20%,transparent 75%);position:absolute;inset:0;pointer-events:none}
+
+/* Top bar */
+.top{position:sticky;top:0;z-index:20;background:rgb(255 255 255/.92);backdrop-filter:blur(14px);border-bottom:1px solid rgb(0 47 31/.08)}
+.top .in{display:flex;align-items:center;gap:1.5rem;height:64px}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:800;letter-spacing:.14em;font-size:13px;white-space:nowrap}
+.brand svg{height:22px;width:auto}
+.top nav{display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.top nav::-webkit-scrollbar{display:none}
+.top nav a{font-size:13.5px;text-decoration:none;padding:.45rem .7rem;border-radius:8px;white-space:nowrap;color:rgb(0 47 31/.75)}
+.top nav a:hover{background:rgb(0 47 31/.06);color:var(--forest)}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;background:var(--forest);color:var(--soft);padding-block:5rem 4.5rem}
+.hero h1{font-size:clamp(2.2rem,5vw,4rem);line-height:1.06;font-weight:700;max-width:16ch;margin-top:1rem}
+.hero p.lead{margin-top:1.25rem;max-width:60ch;font-size:clamp(1rem,1.6vw,1.2rem);line-height:1.6;color:rgb(244 244 242/.72)}
+.hero .meta{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:2rem}
+.chip{display:inline-flex;align-items:center;gap:.4rem;border:1px solid rgb(244 244 242/.15);border-radius:999px;padding:.35rem .8rem;font-size:12.5px;color:rgb(244 244 242/.8)}
+.chip b{color:var(--orange);font-weight:700}
+.glow{position:absolute;right:-6rem;bottom:-8rem;width:28rem;height:28rem;border-radius:50%;background:rgb(255 106 0/.22);filter:blur(80px)}
+
+section.block{padding-block:4.5rem}
+section.block.cream{background:var(--cream)}
+section.block.white{background:#fff}
+.sh{max-width:52rem;margin-bottom:2.5rem}
+.sh h2{font-size:clamp(1.5rem,2.6vw,2.25rem);line-height:1.2;margin-top:.9rem}
+.sh p{margin-top:.8rem;color:var(--muted);font-size:1.05rem;line-height:1.6}
+
+/* Principles */
+.cards{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+.card{background:#fff;border-radius:var(--r-card);padding:1.6rem}
+.card .n{font-size:12px;color:rgb(0 47 31/.35);font-weight:600;font-variant-numeric:tabular-nums}
+.card h3{font-size:1.15rem;margin-top:.8rem}
+.card p{margin-top:.5rem;color:rgb(0 47 31/.72);line-height:1.6;font-size:15px}
+
+/* Swatches */
+.sw-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,12.5rem),1fr))}
+.sw{background:#fff;border-radius:1rem;overflow:hidden;box-shadow:0 0 0 1px rgb(0 47 31/.06)}
+.sw .c{height:6.5rem;display:flex;align-items:flex-end;padding:.75rem;font-size:12px;font-weight:700}
+.sw .t{padding:.8rem .9rem 1rem}
+.sw .t b{display:block;font-size:14px}
+.sw .t code{font-size:12px;color:var(--muted)}
+.sw .t small{display:block;margin-top:.35rem;font-size:12px;color:rgb(0 47 31/.65);line-height:1.45}
+.ratio{display:inline-block;margin-top:.5rem;font-size:11px;font-weight:700;padding:.15rem .45rem;border-radius:6px;font-variant-numeric:tabular-nums}
+.pass{background:#E6F4EC;color:#0B6B45}.fail{background:#FDECEA;color:#B42318}.large{background:rgb(255 106 0/.1);color:var(--orange-deep)}
+.bar{display:flex;height:2.5rem;border-radius:.75rem;overflow:hidden;margin-top:1.5rem}
+.bar span{display:grid;place-items:center;font-size:11px;font-weight:700}
+
+/* Type */
+.type-row{display:grid;grid-template-columns:11rem 1fr;gap:1.5rem;align-items:baseline;padding-block:1.25rem;border-top:1px solid rgb(0 47 31/.08)}
+.type-row .lbl{font-size:12px;color:var(--muted);line-height:1.5}
+.type-row .lbl b{display:block;color:var(--forest);font-size:13px}
+@media (max-width:640px){.type-row{grid-template-columns:1fr;gap:.4rem}}
+
+/* Components */
+.comp-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))}
+.panel{border-radius:var(--r-panel);padding:1.75rem;background:#fff}
+.panel.dark{background:var(--forest);color:var(--soft);position:relative;overflow:hidden}
+.panel h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:1.1rem}
+.panel.dark h4{color:rgb(244 244 242/.55)}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:.5rem;height:44px;padding:0 1.25rem;border-radius:12px;font:500 15px Montserrat;letter-spacing:-.01em;border:0;cursor:pointer;transition:all .3s;text-decoration:none;white-space:nowrap}
+.btn.lg{height:48px;font-size:16px}.btn.sm{height:36px;padding:0 .9rem;border-radius:8px;font-size:14px}
+.btn.primary{background:var(--orange);color:var(--ink)}.btn.primary:hover{background:var(--ink);color:var(--soft)}
+.btn.pod{background:var(--orange);color:var(--ink)}.btn.pod:hover{background:var(--soft)}
+.btn.darkb{background:var(--forest);color:var(--soft)}.btn.darkb:hover{background:var(--orange);color:var(--ink)}
+.btn.ghostd{background:none;border:1px solid rgb(0 47 31/.25);color:var(--forest)}.btn.ghostd:hover{background:var(--forest);color:var(--soft)}
+.btn.ghostl{background:none;border:1px solid rgb(244 244 242/.3);color:var(--soft)}.btn.ghostl:hover{background:var(--soft);color:var(--forest)}
+.btn .ar{position:relative;width:20px;height:20px;overflow:hidden;display:grid;place-items:center}
+.btn .ar i{position:absolute;font-style:normal;transition:transform .3s}
+.btn .ar i:last-child{transform:translateX(-20px)}
+.btn:hover .ar i:first-child{transform:translateX(20px)}.btn:hover .ar i:last-child{transform:none}
+.pill{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;padding:.25rem .6rem;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;box-shadow:inset 0 0 0 1px currentColor}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.g{background:#ECFDF5;color:#047857;box-shadow:inset 0 0 0 1px rgb(5 150 105/.2)}
+.pill.o{background:rgb(255 106 0/.1);color:var(--orange-deep);box-shadow:inset 0 0 0 1px rgb(255 106 0/.3)}
+.pill.d{background:rgb(0 47 31/.08);color:var(--forest);box-shadow:inset 0 0 0 1px rgb(0 47 31/.2)}
+.pill.gd{background:rgb(52 211 153/.1);color:#6EE7B7;box-shadow:inset 0 0 0 1px rgb(110 231 183/.25)}
+.pill.od{background:rgb(255 106 0/.12);color:var(--orange);box-shadow:inset 0 0 0 1px rgb(255 106 0/.3)}
+.field{display:grid;gap:.4rem;font-size:14px;font-weight:600}
+.field input{font:500 15px Montserrat;color:var(--forest);padding:.9rem 1rem;border-radius:12px;border:2px solid rgb(0 47 31/.1);background:#fff;outline:none;transition:border-color .3s}
+.field input:hover{border-color:rgb(0 47 31/.25)}.field input:focus{border-color:var(--forest)}
+.field input::placeholder{color:rgb(0 47 31/.35);font-weight:400}
+.field.err input{border-color:var(--orange-deep)}
+.field .e{font-size:13px;color:var(--orange-deep);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chips label{cursor:pointer}.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:block;border:2px solid rgb(0 47 31/.1);border-radius:12px;padding:.6rem 1rem;font-size:14px;font-weight:600;color:rgb(0 47 31/.75);background:#fff;transition:all .2s}
+.chips input:checked+span{background:var(--forest);border-color:var(--forest);color:var(--soft)}
+.chips input:focus-visible+span{outline:2px solid var(--orange);outline-offset:2px}
+.icard{background:var(--soft);border-radius:var(--r-card);padding:1.4rem;transition:transform .5s,box-shadow .5s}
+.icard:hover{transform:translateY(-4px);box-shadow:0 30px 60px -30px rgb(0 47 31/.35)}
+.ichip{width:48px;height:48px;border-radius:16px;background:var(--forest);color:var(--orange);display:grid;place-items:center;transition:transform .5s}
+.icard:hover .ichip{transform:rotate(-6deg)}
+.icard h5{font-size:1.1rem;font-weight:600;margin-top:1.4rem;letter-spacing:-.02em}
+.icard p{font-size:14.5px;color:rgb(0 47 31/.7);margin-top:.4rem;line-height:1.55}
+details.faq{background:var(--soft);border-radius:var(--r-card);padding:0 1.4rem}
+details.faq+details.faq{margin-top:.6rem}
+details.faq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-block:1.1rem;font-weight:600;cursor:pointer}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary i{flex:none;width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-size:20px;transition:all .3s}
+details.faq[open] summary i{transform:rotate(45deg);background:var(--orange);color:var(--ink)}
+details.faq p{padding-bottom:1.2rem;color:rgb(0 47 31/.7);line-height:1.6;font-size:15px}
+.status-panel{background:#fff;color:var(--forest);border-radius:var(--r-panel);padding:1.2rem;box-shadow:0 40px 100px -30px rgb(0 0 0/.7);transform:rotate(2deg);transition:transform .5s;position:relative}
+.status-panel:hover{transform:none}
+.status-panel .hd{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.status-panel .hd span{background:var(--orange);color:var(--ink);border-radius:999px;font-size:10px;padding:.25rem .6rem}
+.status-panel ul{list-style:none;padding:0;margin-top:1rem;display:grid;gap:.45rem}
+.status-panel li{display:flex;justify-content:space-between;align-items:center;gap:.6rem;background:var(--soft);border-radius:14px;padding:.7rem .85rem;font-size:13.5px;font-weight:600}
+.scale{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end}
+.scale div{background:#fff;box-shadow:0 0 0 1px rgb(0 47 31/.1);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--muted);text-align:center}
+
+/* Gallery */
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.75rem}
+.tabs button{font:600 13.5px Montserrat;border:1px solid rgb(0 47 31/.15);background:#fff;color:var(--forest);padding:.55rem .95rem;border-radius:999px;cursor:pointer;transition:all .2s}
+.tabs button[aria-selected=true]{background:var(--forest);color:var(--soft);border-color:var(--forest)}
+.tabs button .ct{opacity:.55;margin-left:.3rem;font-variant-numeric:tabular-nums}
+.gallery{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--tw,20rem)),1fr))}
+.shot{background:#fff;border-radius:1rem;overflow:hidden;box-shadow:0 0 0 1px rgb(0 47 31/.07);display:flex;flex-direction:column;cursor:zoom-in;border:0;padding:0;text-align:left;font:inherit;color:inherit;transition:transform .3s,box-shadow .3s}
+.shot:hover{transform:translateY(-3px);box-shadow:0 0 0 1px rgb(0 47 31/.1),0 24px 50px -28px rgb(0 47 31/.45)}
+.shot .im{aspect-ratio:var(--ar,16/11);overflow:hidden;background:var(--soft)}
+.shot img{width:100%;display:block;object-fit:cover;object-position:top}
+.shot .cap{padding:.8rem 1rem;display:flex;justify-content:space-between;gap:.6rem;align-items:center;font-size:13.5px;font-weight:600;border-top:1px solid rgb(0 47 31/.06)}
+.shot .cap small{font-size:11.5px;color:var(--muted);font-weight:500}
+.lb{position:fixed;inset:0;z-index:50;background:rgb(1 28 19/.88);backdrop-filter:blur(6px);display:none;flex-direction:column}
+.lb.open{display:flex}
+.lb .bar2{display:flex;align-items:center;gap:1rem;padding:.8rem var(--gutter);color:var(--soft);font-size:14px;font-weight:600}
+.lb .bar2 a,.lb .bar2 button{margin-left:auto;color:var(--soft);background:rgb(244 244 242/.1);border:0;border-radius:10px;padding:.5rem .9rem;font:600 13px Montserrat;cursor:pointer;text-decoration:none}
+.lb .bar2 button{margin-left:.4rem}
+.lb .scroll{flex:1;overflow:auto;padding:0 var(--gutter) 2rem;display:flex;justify-content:center;align-items:flex-start}
+.lb img{max-width:min(100%,1440px);height:auto;border-radius:.75rem;box-shadow:0 30px 80px -20px #000}
+.lb img.narrow{max-width:min(100%,430px)}
+footer.f{background:var(--ink);color:rgb(244 244 242/.6);padding-block:2.5rem;font-size:13px}
+footer.f b{color:var(--soft)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="in gutter">
+    <div class="brand">
+      <svg viewBox="0 0 128 52" aria-hidden="true"><path d="M0 15h13.5l12 24.5L46.5 1.5l2 1.2L30 50h-9z" fill="#002F1F"/><path d="M65.4 15.3A17 17 0 1 0 79 32H68" fill="none" stroke="#002F1F" stroke-width="7"/><path d="M68.6 17.3A17 17 0 0 1 78.8 29.5" fill="none" stroke="#FF6A00" stroke-width="5" stroke-dasharray="3.4 1.6"/><path d="M60.5 34 73 21" stroke="#FF6A00" stroke-width="2.6" stroke-linecap="round"/><circle cx="60.5" cy="34" r="2.6" fill="#FF6A00"/><path d="M85 50l20-40 20 40h-9.5L105 29 94.5 50z" fill="#002F1F"/><path d="M98 50l7-14 7 14z" fill="#FF6A00"/></svg>
+      DESIGN SYSTEM
+    </div>
+    <nav aria-label="Sections">
+      <a href="#principles">Principles</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#components">Components</a><a href="#shape">Shape</a><a href="#screens">Screens</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero dark">
+  <div class="grid-bg"></div><div class="glow"></div>
+  <div class="gutter" style="position:relative">
+    <p class="eyebrow">Value Grade Agency · UI/UX</p>
+    <h1>Creator marketing your finance team will <span class="mark-block">sign off</span> on.</h1>
+    <p class="lead">The visual language of the VGA website, client portal and admin console. Every value on this page comes from the shipped code, and every screenshot was captured from the running app.</p>
+    <div class="meta">
+      <span class="chip"><b>1</b> typeface · Montserrat</span>
+      <span class="chip"><b>1</b> accent · #FF6A00</span>
+      <span class="chip"><b>3</b> surfaces · website, portal, admin</span>
+      <span class="chip"><b id="shotcount">90+</b> screens captured</span>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="principles">
+  <div class="gutter">
+    <div class="sh"><p class="eyebrow">Principles</p><h2>Graded &amp; <span class="mark-line">verified</span>, by design</h2><p>Five rules that every screen follows.</p></div>
+    <div class="cards">
+      <div class="card"><span class="n">01</span><h3>Orange is a signal</h3><p>Use it for CTAs, one highlighted word, dots and progress. Never as a large fill, and never as text on light backgrounds (use orange-deep).</p></div>
+      <div class="card"><span class="n">02</span><h3>Two focal points</h3><p>The solid highlight block appears only on the page H1 and the final CTA. Section headings get the quieter underline.</p></div>
+      <div class="card"><span class="n">03</span><h3>Show the proof</h3><p>Use product fragments and status pills in place of stock photos. Label demo figures "Illustrative".</p></div>
+      <div class="card"><span class="n">04</span><h3>Rhythm by tone</h3><p>Alternate light, cream and dark bands. Every page ends on a forest CTA and the ink footer.</p></div>
+      <div class="card"><span class="n">05</span><h3>Calm motion</h3><p>Fade up once, lift on hover. Reduced-motion users get none of it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block white" id="colour">
+  <div class="gutter">
+    <div class="sh"><p class="eyebrow">Colour</p><h2>Deep greens, warm neutrals, <span class="mark-line">one</span> accent</h2><p>Contrast ratios were measured against the background each colour is actually used on (WCAG 2.2: 4.5 for normal text, 3 for large text).</p></div>
+    <div class="sw-grid">
+      <div class="sw"><div class="c" style="background:#002F1F;color:#F4F4F2">Aa</div><div class="t"><b>Forest</b><code>#002F1F</code><small>Primary text, dark bands, dark buttons</small><span class="ratio pass">13.4 on soft · AAA</span></div></div>
+      <div class="sw"><div class="c" style="background:#011C13;color:#F4F4F2">Aa</div><div class="t"><b>Ink</b><code>#011C13</code><small>Footer, text on orange</small><span class="ratio pass">6.2 on orange · AA</span></div></div>
+      <div class="sw"><div class="c" style="background:#01402B;color:#F4F4F2">Aa</div><div class="t"><b>Emerald</b><code>#01402B</code><small>Raised surfaces on dark</small><span class="ratio pass">soft 10.8 · AAA</span></div></div>
+      <div class="sw"><div class="c" style="background:#FF6A00;color:#011C13">Aa</div><div class="t"><b>Orange</b><code>#FF6A00</code><small>CTAs, highlight, dots, focus</small><span class="ratio fail">2.6 on soft · not for text</span></div></div>
+      <div class="sw"><div class="c" style="background:#FF8A3D;color:#011C13">Aa</div><div class="t"><b>Orange soft</b><code>#FF8A3D</code><small>Links on dark</small><span class="ratio pass">6.3 on forest · AA</span></div></div>
+      <div class="sw"><div class="c" style="background:#C2410C;color:#fff">Aa</div><div class="t"><b>Orange deep</b><code>#C2410C</code><small>Orange text on light</small><span class="ratio pass">4.7 on soft · AA</span></div></div>
+      <div class="sw"><div class="c" style="background:#F4F4F2;box-shadow:inset 0 -1px rgb(0 47 31/.08)">Aa</div><div class="t"><b>Soft</b><code>#F4F4F2</code><small>Page background, text on dark</small></div></div>
+      <div class="sw"><div class="c" style="background:#F7F4EC;box-shadow:inset 0 -1px rgb(0 47 31/.08)">Aa</div><div class="t"><b>Cream</b><code>#F7F4EC</code><small>Alternate light band</small></div></div>
+      <div class="sw"><div class="c" style="background:#E4E2DA">Aa</div><div class="t"><b>Line</b><code>#E4E2DA</code><small>Hairline borders</small></div></div>
+      <div class="sw"><div class="c" style="background:#78716C;color:#fff">Aa</div><div class="t"><b>Muted</b><code>#78716C</code><small>Secondary text</small><span class="ratio large">4.4 on soft · large text only</span></div></div>
+    </div>
+    <div class="bar" role="img" aria-label="Target proportions: 60 percent neutrals, 30 percent greens, 10 percent orange">
+      <span style="flex:6;background:var(--soft);box-shadow:inset 0 0 0 1px rgb(0 47 31/.08)">60% neutrals</span>
+      <span style="flex:3;background:var(--forest);color:var(--soft)">30% greens</span>
+      <span style="flex:1;background:var(--orange);color:var(--ink)">≤10%</span>
+    </div>
+    <div class="sh" style="margin:3rem 0 1.25rem"><h2 style="font-size:1.25rem">Status colours</h2></div>
+    <div class="row">
+      <span class="pill g">Verified</span><span class="pill g">Paid</span><span class="pill o">Pending approval</span><span class="pill o">In review</span><span class="pill d">Scheduled</span>
+      <span style="display:inline-flex;gap:.4rem;margin-left:.5rem"><span class="ratio pass">↑ 12.5%</span><span class="ratio fail">↓ 11.7%</span></span>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="type">
+  <div class="gutter">
+    <div class="sh"><p class="eyebrow">Typography</p><h2>One family, <span class="mark-line">tight</span> tracking</h2><p>Montserrat for every role. Body copy is set at 500, tracking runs from −0.01em to −0.03em, and figures use tabular numerals.</p></div>
+    <div class="type-row"><div class="lbl"><b>Page H1</b>38 → 54 → 64px · 600 · 1.08</div><div style="font-size:clamp(2.4rem,4.5vw,4rem);line-height:1.08;font-weight:600;letter-spacing:-.03em">Creator campaigns, <span class="mark-block">verified</span></div></div>
+    <div class="type-row"><div class="lbl"><b>Home H1</b>30 → 36 → 48px · 700</div><div style="font-size:clamp(1.9rem,3.4vw,3rem);line-height:1.17;font-weight:700;letter-spacing:-.03em">Performance marketing built on <span class="mark-block" style="transform:rotate(-1deg);border-radius:.5rem">trust</span></div></div>
+    <div class="type-row"><div class="lbl"><b>Section H2</b>24 → 30 → 36px · 600</div><div style="font-size:clamp(1.5rem,2.6vw,2.25rem);line-height:1.22;font-weight:600;letter-spacing:-.03em">A clear campaign <span class="mark-line">cycle</span></div></div>
+    <div class="type-row"><div class="lbl"><b>Card H3</b>18 → 20px · 600</div><div style="font-size:1.25rem;font-weight:600;letter-spacing:-.02em">Creator &amp; Partner Payout Administration</div></div>
+    <div class="type-row"><div class="lbl"><b>Lead</b>18 → 20px · 500 · muted</div><div style="font-size:1.2rem;line-height:1.6;color:var(--muted);max-width:60ch">Value Grade Agency helps brands and agencies manage creator, influencer, affiliate and performance-partner campaigns.</div></div>
+    <div class="type-row"><div class="lbl"><b>Body</b>15–16px · 500 · forest/70</div><div style="font-size:16px;line-height:1.625;color:rgb(0 47 31/.72);max-width:65ch">Every payout is logged with amount, date, recipient and approval, so finance can trace each naira back to a verified deliverable.</div></div>
+    <div class="type-row"><div class="lbl"><b>Eyebrow</b>13px · 700 · uppercase</div><div><p class="eyebrow">The process</p></div></div>
+    <div class="type-row"><div class="lbl"><b>Stat</b>25.6px · 600 · tabular</div><div style="font-size:1.6rem;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums">₦2,143,000<span style="color:var(--muted);font-size:.6em">.00</span></div></div>
+    <div class="type-row"><div class="lbl"><b>Pill</b>10px · uppercase</div><div class="row"><span class="pill g">Approved</span></div></div>
+  </div>
+</section>
+
+<section class="block cream" id="components">
+  <div class="gutter">
+    <div class="sh"><p class="eyebrow">Components</p><h2>Live <span class="mark-line">components</span></h2><p>These are built with the production styles. Hover, focus and click them to see their states.</p></div>
+    <div class="comp-grid">
+      <div class="panel">
+        <h4>Buttons · light</h4>
+        <div class="row">
+          <a class="btn lg primary" href="#components">Book a Strategy Call <span class="ar"><i>→</i><i>→</i></span></a>
+          <a class="btn lg ghostd" href="#components">Request a Proposal</a>
+        </div>
+        <div class="row" style="margin-top:.75rem">
+          <a class="btn darkb" href="#components">Get Started</a><a class="btn sm ghostd" href="#components">Small</a>
+        </div>
+      </div>
+      <div class="panel dark">
+        <div class="grid-bg"></div>
+        <h4 style="position:relative">Buttons · dark</h4>
+        <div class="row" style="position:relative">
+          <a class="btn lg pod" href="#components">Book a Strategy Call <span class="ar"><i>→</i><i>→</i></span></a>
+          <a class="btn lg ghostl" href="#components">Request a Proposal</a>
+        </div>
+        <div class="row" style="margin-top:1rem;position:relative"><span class="pill gd">Verified</span><span class="pill od">Pending</span></div>
+      </div>
+      <div class="panel">
+        <h4>Form fields</h4>
+        <div style="display:grid;gap:1rem">
+          <label class="field">Work email<input placeholder="you@company.com"></label>
+          <label class="field err">Full name<input placeholder="Ada Okafor" aria-invalid="true" aria-describedby="e1"><span class="e" id="e1">Please enter your name.</span></label>
+          <fieldset style="border:0;padding:0"><legend class="field" style="margin-bottom:.6rem">I am a…</legend>
+            <div class="chips"><label><input type="radio" name="r" checked><span>Brand</span></label><label><input type="radio" name="r"><span>Agency</span></label><label><input type="radio" name="r"><span>Creator</span></label></div>
+          </fieldset>
+        </div>
+      </div>
+      <div class="panel">
+        <h4>Icon card</h4>
+        <div class="icard">
+          <div class="ichip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <h5>Brand Safety</h5><p>Content and creator history screened against your guardrails.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <h4>FAQ accordion</h4>
+        <details class="faq" open><summary>How are creators verified?<i>+</i></summary><p>Identity (KYC), account and audience checks run before a creator joins a campaign.</p></details>
+        <details class="faq"><summary>When are creators paid?<i>+</i></summary><p>After you approve verified delivery. Every payout is recorded.</p></details>
+      </div>
+      <div class="panel dark" style="padding:2.5rem 2rem;background:linear-gradient(180deg,var(--emerald),var(--forest),var(--ink))">
+        <h4 style="position:relative">Status panel (product fragment)</h4>
+        <div class="status-panel">
+          <div class="hd">Q4 Launch · payouts<span>12 / 12</span></div>
+          <ul>
+            <li>Creators KYC-checked <span class="pill g">Verified</span></li>
+            <li>Deliverables matched <span class="pill g">Approved</span></li>
+            <li>Invoice routed to finance <span class="pill o">Pending</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block white" id="shape">
+  <div class="gutter">
+    <div class="sh"><p class="eyebrow">Shape &amp; space</p><h2>Containers are always <span class="mark-line">rounder</span> than their contents</h2></div>
+    <div class="scale">
+      <div style="width:64px;height:40px;border-radius:8px">8</div>
+      <div style="width:84px;height:48px;border-radius:12px">12<br>button</div>
+      <div style="width:100px;height:72px;border-radius:16px">16<br>chip</div>
+      <div style="width:124px;height:96px;border-radius:20px">20<br>card</div>
+      <div style="width:150px;height:116px;border-radius:24px">24<br>panel</div>
+      <div style="width:180px;height:136px;border-radius:32px">32<br>stage</div>
+    </div>
+    <div class="cards" style="margin-top:2.5rem">
+      <div class="card" style="background:var(--soft)"><span class="n">GUTTER</span><h3>max(clamp(1.25rem, 4vw, 3.5rem), …)</h3><p>Shared side padding. Content caps at 86rem, so every edge lines up from header to footer.</p></div>
+      <div class="card" style="background:var(--soft)"><span class="n">SECTION</span><h3>64px → 96px</h3><p>Vertical band padding (py-16 → md:py-24). The header-to-grid gap is 48 → 64px.</p></div>
+      <div class="card" style="background:var(--soft)"><span class="n">ELEVATION</span><h3>Tone over shadow</h3><p>Depth comes from white on soft and hairline rings. Deep shadows are reserved for hover and product fragments.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="screens">
+  <div class="gutter">
+    <div class="sh"><p class="eyebrow">Screens</p><h2>Every screen, <span class="mark-line">as built</span></h2><p>Captured from the production build: desktop at 1440px, mobile at 390px (2×). Figures in the portal and admin are demo data. Click any screen to open it full size.</p></div>
+    <div class="tabs" role="tablist" aria-label="Screen sets" id="tabs"></div>
+    <div class="gallery" id="gallery" role="tabpanel"></div>
+  </div>
+</section>
+</main>
+
+<footer class="f"><div class="gutter"><b>VGA Design System</b> · Source of truth: app/globals.css · Docs: design/*.md · Tokens: design/tokens/tokens.json</div></footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Screenshot">
+  <div class="bar2"><span id="lbt"></span><a id="lbo" href="#" target="_blank" rel="noopener">Open file</a><button id="lbc" type="button">Close ✕</button></div>
+  <div class="scroll" id="lbs"><img id="lbi" alt=""></div>
+</div>
+
+<script>
+const T = (s) => s.replace(/^\d+-/, "").replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+const SETS = [
+  { id: "web", label: "Website · desktop", dir: "screens/website/desktop", files: ["01-home","02-for-brands","03-for-agencies","04-for-creators","05-how-it-works","06-compliance","07-about","08-contact","09-privacy","10-not-found"], ar: "9/14", tw: "17rem" },
+  { id: "fold", label: "Above the fold", dir: "screens/website/hero-fold", files: ["01-home","02-for-brands","03-for-agencies","04-for-creators","05-how-it-works","06-compliance","07-about","08-contact"], ar: "16/10", tw: "24rem" },
+  { id: "mob", label: "Website · mobile", dir: "screens/website/mobile", files: ["01-home","02-for-brands","03-for-agencies","04-for-creators","05-how-it-works","06-compliance","07-about","08-contact","09-privacy","10-not-found"], ar: "9/19", tw: "11rem", narrow: true },
+  { id: "story", label: "Mobile storyboards", dir: "screens/website/mobile-storyboards", ext: "jpg", files: ["01-home","02-for-brands","03-for-agencies","04-for-creators","05-how-it-works","06-compliance","07-about","08-contact","09-privacy","10-not-found"], ar: "1/1", tw: "22rem" },
+  { id: "states", label: "Interaction states", dir: "screens/states", files: ["01-mega-menu-solutions","02-mega-menu-company","03-header-scrolled","04-faq-open","05-contact-validation","06-mobile-menu","07-mobile-menu-solutions","08-mobile-sticky-cta","09-splash-desktop","09-splash-mobile","10-cookie-consent-desktop","10-cookie-consent-mobile","11-portal-command-palette","12-portal-mobile-nav"], ar: "16/10", tw: "20rem", narrowIf: /mobile/ },
+  { id: "auth", label: "Auth & onboarding", dir: "screens/auth", files: ["desktop/01-login","desktop/02-onboarding","desktop/03-forgot-password","mobile/01-login","mobile/02-onboarding","mobile/03-forgot-password"], ar: "16/11", tw: "20rem", narrowIf: /mobile/ },
+  { id: "client", label: "Client portal", dir: "screens/portal-client", files: ["desktop/01-overview","desktop/02-get-started","desktop/03-campaigns","desktop/04-campaign-detail","desktop/05-new-campaign","desktop/06-creators","desktop/07-approvals","desktop/08-payouts","desktop/09-quick-pay","desktop/10-wallet","desktop/11-analytics","desktop/12-tracking","desktop/13-reports","desktop/14-documents","desktop/15-settings","mobile/01-overview","mobile/02-get-started","mobile/03-campaigns","mobile/04-campaign-detail"], ar: "16/12", tw: "20rem", narrowIf: /mobile/ },
+  { id: "creator", label: "Creator portal", dir: "screens/portal-creator", files: ["desktop/01-overview","desktop/02-payouts","desktop/03-receipts","desktop/04-verification","mobile/01-overview","mobile/02-payouts","mobile/03-receipts","mobile/04-verification"], ar: "16/12", tw: "20rem", narrowIf: /mobile/ },
+  { id: "admin", label: "Admin console", dir: "screens/admin", files: ["01-login","02-dashboard","03-enquiries","04-creator-applications","05-subscribers","06-portal-accounts","07-wallets","08-settings"], ar: "16/12", tw: "20rem" },
+];
+document.getElementById("shotcount").textContent = SETS.reduce((n, s) => n + s.files.length, 0);
+const tabs = document.getElementById("tabs"), gal = document.getElementById("gallery");
+let current = null;
+function show(id) {
+  const set = SETS.find((s) => s.id === id); current = set;
+  [...tabs.children].forEach((b) => b.setAttribute("aria-selected", b.dataset.id === id));
+  try { localStorage.setItem("vga-ds-tab", id); } catch {}
+  gal.style.setProperty("--tw", set.tw);
+  gal.innerHTML = "";
+  set.files.forEach((f) => {
+    const src = `${set.dir}/${f}.${set.ext || "png"}`;
+    const parts = f.split("/"); const name = T(parts.pop()); const sub = parts[0] ? parts[0][0].toUpperCase() + parts[0].slice(1) : "";
+    const narrow = set.narrow || (set.narrowIf && set.narrowIf.test(f));
+    const b = document.createElement("button");
+    b.className = "shot"; b.type = "button";
+    b.style.setProperty("--ar", narrow && !set.narrow ? "16/12" : set.ar);
+    b.innerHTML = `<div class="im"><img loading="lazy" src="${src}" alt="${name}${sub ? " (" + sub + ")" : ""}" style="${narrow && !set.narrow ? "width:40%;margin:0 auto" : ""}"></div><div class="cap">${name}<small>${sub}</small></div>`;
+    b.onclick = () => open(src, `${set.label} · ${name}${sub ? " · " + sub : ""}`, narrow);
+    gal.appendChild(b);
+  });
+}
+SETS.forEach((s) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.role = "tab"; b.dataset.id = s.id;
+  b.innerHTML = `${s.label}<span class="ct">${s.files.length}</span>`;
+  b.onclick = () => show(s.id);
+  tabs.appendChild(b);
+});
+let start = "web"; try { start = localStorage.getItem("vga-ds-tab") || "web"; } catch {}
+show(SETS.some((s) => s.id === start) ? start : "web");
+
+const lb = document.getElementById("lb"), lbi = document.getElementById("lbi");
+let lastFocus = null;
+function open(src, title, narrow) {
+  lastFocus = document.activeElement;
+  lbi.src = src; lbi.alt = title; lbi.className = narrow ? "narrow" : "";
+  document.getElementById("lbt").textContent = title;
+  document.getElementById("lbo").href = src;
+  document.getElementById("lbs").scrollTop = 0;
+  lb.classList.add("open"); document.body.style.overflow = "hidden";
+  document.getElementById("lbc").focus();
+}
+function close() { lb.classList.remove("open"); document.body.style.overflow = ""; lastFocus && lastFocus.focus(); }
+document.getElementById("lbc").onclick = close;
+lb.addEventListener("click", (e) => { if (e.target.id === "lbs") close(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape" && lb.classList.contains("open")) close(); });
+</script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 import { Montserrat } from "next/font/google";
 import { site } from "@/lib/site";
+import { splashScript } from "@/lib/splash";
 import "./globals.css";
 
 // Montserrat is the only typeface on the site: headings, body, figures and labels.
@@ -8,19 +9,11 @@ const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-montserrat
 export const metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "Value Grade Agency | Performance Marketing & Creator Campaign Management",
+    default: "Creator Campaign Management in Nigeria | Value Grade Agency",
     template: "%s | Value Grade Agency",
   },
   description: site.description,
   applicationName: site.name,
-  keywords: [
-    "influencer marketing agency Nigeria",
-    "creator campaign management",
-    "performance marketing Africa",
-    "creator payouts",
-    "influencer KYC",
-    "affiliate marketing agency",
-  ],
   // No site-wide canonical or og:url: each page sets its own via lib/seo.js (pageMeta).
   openGraph: { type: "website", siteName: site.name, locale: "en_GB" },
   twitter: { card: "summary_large_image" },
@@ -45,6 +38,10 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en-GB" data-scroll-behavior="smooth" className={montserrat.variable} suppressHydrationWarning>
+      <head>
+        {/* Server-rendered once and never re-rendered on navigation, so it runs before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: splashScript }} />
+      </head>
       <body>{children}</body>
     </html>
   );

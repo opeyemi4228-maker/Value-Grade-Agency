@@ -4,6 +4,7 @@ import { fmtNum } from "@/components/admin/format";
 import { requireAdmin } from "@/lib/admin/auth";
 import { getDb, storageStatus } from "@/lib/admin/store";
 import { outboxStatus } from "@/lib/outbox";
+import { WRITE_SCOPES, checkConnection, demoMode, gradeConfigured } from "@/lib/grade/client";
 import { clearSample, logout, seedSample } from "../../actions";
 
 export const metadata = { title: "Settings" };
@@ -29,7 +30,7 @@ export default async function SettingsPage() {
   await requireAdmin();
   const env = process.env;
   const storage = await storageStatus();
-  const [db, outbox] = await Promise.all([getDb(), outboxStatus().catch(() => ({}))]);
+  const [db, outbox, grade] = await Promise.all([getDb(), outboxStatus().catch(() => ({})), checkConnection().catch(() => null)]);
   const sampleCount = db.enquiries.filter((e) => e.sample).length + db.subscribers.filter((s) => s.sample).length;
   const prod = env.NODE_ENV === "production";
 
@@ -71,6 +72,31 @@ export default async function SettingsPage() {
         </Card>
 
         <div className="flex flex-col gap-4">
+          <Card title="Grade connection">
+            {!gradeConfigured() ? (
+              <ul>
+                <Row
+                  ok={false}
+                  warn={prod}
+                  title={demoMode() ? "Not connected: portal shows sample data" : "Not connected"}
+                  detail={<>In Grade, open Developer, then your application, and create an API key. Set {code("GRADE_BASE_URL")} to {code("https://infra.usegrade.com/api/email")}, plus {code("GRADE_APP_ID")} and {code("GRADE_API_KEY")}, then restart.</>}
+                />
+              </ul>
+            ) : (
+              <>
+                <ul>
+                  {(grade || []).map((c) => (
+                    <Row key={c.area} ok={c.ok} warn title={<>{c.area}{c.scope && <span className="font-medium text-forest/50"> · {c.scope}</span>}</>} detail={c.detail || "Connected."} />
+                  ))}
+                </ul>
+                <p className="mt-4 text-[12.5px] text-forest/60">
+                  Calling {code(env.GRADE_BASE_URL)}. Actions that change data can&apos;t be tested without side effects, so confirm the key also has{" "}
+                  {WRITE_SCOPES.map((w, i) => <span key={w}>{i ? ", " : ""}{code(w)}</span>)}. Grade allows 10 new KYC invites per agency by default.
+                </p>
+              </>
+            )}
+          </Card>
+
           <Card title="Admin access">
             <ul>
               <Row ok title="Password sign-in" detail={<>Set by {code("ADMIN_PASSWORD")}. Sessions last 12 hours. Changing the password signs everyone out.</>} />

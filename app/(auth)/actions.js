@@ -5,6 +5,7 @@ import { after } from "next/server";
 import { one, query } from "@/lib/db";
 import { burnTime, hashPassword, verifyPassword } from "@/lib/auth/crypto";
 import { createSession, destroyAllSessions, destroySession, getUser, requireUser } from "@/lib/auth/session";
+import { applyPasswordReset } from "@/lib/auth/password-reset";
 import { consumeToken, issueToken, sendTokenEmail } from "@/lib/auth/tokens";
 import { demoLoginEnabled, ensureDemoAccount, isDemoEmail, prepareDemoLogin } from "@/lib/auth/demo";
 import { clean, isEmail, sendMail } from "@/lib/forms";
@@ -57,7 +58,7 @@ export async function signUp(_prev, form) {
   const token = await issueToken(user.id, "verify");
   await sendTokenEmail({ to: email, name, kind: "verify", token });
   // Let VGA know someone is waiting to be linked.
-  sendMail({
+  await sendMail({
     subject: `New ${type} account: ${company || name}`,
     fields: { Type: type, Name: name, Email: email, Company: company, Next: "Link this account in /admin/accounts" },
     replyTo: email,
@@ -127,13 +128,8 @@ export async function resetPassword(_prev, form) {
   const pwErr = passwordProblem(password);
   if (pwErr) return { errors: { password: pwErr } };
   if (password !== String(form.get("confirm") || "")) return { errors: { confirm: "Passwords don't match." } };
-  const userId = await consumeToken(token, "reset");
+  const userId = await applyPasswordReset(token, await hashPassword(password));
   if (!userId) return { error: "This reset link is invalid or has expired. Request a new one." };
-  await query("UPDATE users SET password_hash = $2, email_verified_at = COALESCE(email_verified_at, now()), updated_at = now() WHERE id = $1", [
-    userId,
-    await hashPassword(password),
-  ]);
-  await destroyAllSessions(userId);
   await createSession(userId);
   redirect("/dashboard");
 }

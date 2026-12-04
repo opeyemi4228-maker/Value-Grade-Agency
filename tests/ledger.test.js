@@ -61,3 +61,68 @@ test("every payment gets a unique idempotency key", async () => {
   const { payments } = await reservePayments(user, [item(100, "CCR_A"), item(100, "CCR_B")], { holdBalance: true });
   assert.notEqual(payments[0].idempotencyKey, payments[1].idempotencyKey);
 });
+
+test("late failures cannot refund a paid payment", async () => {
+  const user = await makeClient("late@example.com");
+  await addLedgerEntry({ userId: user.id, amountCents: 5000, kind: "credit", createdBy: "test" });
+  const { payments } = await reservePayments(user, [item(2000)], { holdBalance: true });
+  await settlePayment(payments[0], { status: "paid", gradeRef: "paid-original" });
+  await Promise.all([settlePayment(payments[0], { status: "failed" }), settlePayment(payments[0], { status: "unknown" })]);
+  assert.equal(await balanceCents(user.id), 3000);
+  const row = await one("SELECT status, grade_ref FROM payments WHERE id = $1", [payments[0].id]);
+  assert.equal(row.status, "paid");
+  assert.equal(row.grade_ref, "paid-original");
+});
+
+test("a released payment cannot later be marked paid without a debit", async () => {
+  const user = await makeClient("released@example.com");
+  await addLedgerEntry({ userId: user.id, amountCents: 5000, kind: "credit", createdBy: "test" });
+  const { payments } = await reservePayments(user, [item(2000)], { holdBalance: true });
+  await settlePayment(payments[0], { status: "failed" });
+  await settlePayment(payments[0], { status: "paid" });
+  assert.equal((await one("SELECT status FROM payments WHERE id = $1", [payments[0].id])).status, "failed");
+  assert.equal(await balanceCents(user.id), 5000);
+});
+
+test("invalid amounts and foreign currencies cannot credit a client through a payment", async () => {
+  const user = await makeClient("invalid@example.com");
+  for (const amount of [-100, 0, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+    await assert.rejects(reservePayments(user, [item(amount)], { holdBalance: true }));
+  }
+  await assert.rejects(reservePayments(user, [{ ...item(100), currency: "EUR" }], { holdBalance: true }));
+  assert.equal(await balanceCents(user.id), 0);
+});
+
+test("reconciliation lookup errors do not release an existing payment hold", async () => {
+  const user = await makeClient("reconcile@example.com");
+  await addLedgerEntry({ userId: user.id, amountCents: 5000, kind: "credit", createdBy: "test" });
+  const { payments } = await reservePayments(user, [item(2000)], { holdBalance: true });
+  await settlePayment(payments[0], { status: "pending_approval", gradeRef: "approval-1" });
+  const payment = await one("SELECT * FROM payments WHERE id = $1", [payments[0].id]);
+  process.env.GRADE_BASE_URL = "https://grade.example";
+  process.env.GRADE_APP_ID = "test";
+  process.env.GRADE_API_KEY = "test";
+  const original = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => Response.json({ message: "Expired key" }, { status: 401 });
+    const { reconcilePayment } = await import("../lib/reconcile.js");
+    assert.equal((await reconcilePayment(payment)).ok, false);
+    assert.equal(await balanceCents(user.id), 3000);
+    assert.equal((await one("SELECT status FROM payments WHERE id = $1", [payment.id])).status, "pending_approval");
+  } finally { globalThis.fetch = original; }
+});
+
+test("unconfirmed or expired idempotency retention prevents payment replay", async () => {
+ const { reconcilePayment } = await import("../lib/reconcile.js");
+ const original = globalThis.fetch;
+ let calls=0;
+ globalThis.fetch=async () => { calls++; throw new Error("must not send"); };
+ try {
+  delete process.env.GRADE_IDEMPOTENCY_TTL_SECONDS;
+  const payment={status:"unknown",kind:"quick_pay",created_at:new Date(),request:{}};
+  assert.equal((await reconcilePayment(payment)).ok,false);
+  process.env.GRADE_IDEMPOTENCY_TTL_SECONDS="3600";
+  assert.equal((await reconcilePayment({...payment,created_at:new Date(Date.now()-3600_000)})).ok,false);
+  assert.equal(calls,0);
+ } finally { globalThis.fetch=original; delete process.env.GRADE_IDEMPOTENCY_TTL_SECONDS; }
+});

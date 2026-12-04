@@ -30,7 +30,7 @@ import { Avatar, DeltaPill, IntentBadge, SampleTag, StatusBadge, btn } from "./u
 const WIDGETS = [
   { id: "trend", col: "main", title: "Enquiries over time", tag: "Performance", desc: "Daily enquiries against the previous period, with the mix by enquiry type.", preview: "line" },
   { id: "recent", col: "main", title: "Latest enquiries", tag: "Inbox", desc: "The newest submissions from every form on the website.", preview: "table" },
-  { id: "budgets", col: "main", title: "Budget ranges", tag: "Pipeline", desc: "Budget bands chosen on proposal and strategy-call requests.", preview: "bars" },
+  { id: "budgets", col: "main", title: "Budget ranges", tag: "Pipeline", desc: "Most common budget ranges entered on proposal requests.", preview: "bars" },
   { id: "weekday", col: "side", title: "Busiest day", tag: "Audience", desc: "Which weekdays bring in the most enquiries.", preview: "columns" },
   { id: "response", col: "side", title: "Reply rate", tag: "Operations", desc: "Share of enquiries with a reply logged, against the 80% target.", preview: "gauge" },
   { id: "newsletter", col: "side", title: "Newsletter growth", tag: "Audience", desc: "Total subscribers over the period.", preview: "line" },

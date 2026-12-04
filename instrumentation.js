@@ -7,12 +7,12 @@ export function register() {
   const problems = [];
 
   if (!env.NEXT_PUBLIC_SITE_URL) problems.push("NEXT_PUBLIC_SITE_URL is not set: canonical URLs and email links fall back to the host's default domain.");
-  if (!env.DATABASE_URL) problems.push("DATABASE_URL is not set: accounts and submissions use the embedded database, which does not persist on serverless hosting.");
+  if (!env.DATABASE_URL) problems.push("DATABASE_URL is not set: database access is disabled until Postgres is configured.");
   if (!env.RESEND_API_KEY || !env.FORMS_FROM_EMAIL || !env.FORMS_TO_EMAIL) problems.push("RESEND_API_KEY, FORMS_FROM_EMAIL and FORMS_TO_EMAIL are required: without them no form, verification or password-reset email is sent.");
   if (!env.ADMIN_PASSWORD) problems.push("ADMIN_PASSWORD is not set: /admin cannot be used.");
   else if (env.ADMIN_PASSWORD.length < 12) problems.push("ADMIN_PASSWORD is shorter than 12 characters. Use a long, random password.");
   if (env.ADMIN_PASSWORD && (!env.ADMIN_SESSION_SECRET || env.ADMIN_SESSION_SECRET.length < 32)) problems.push("ADMIN_SESSION_SECRET should be a random string of 32+ characters (openssl rand -hex 32).");
-  if (!(env.GRADE_BASE_URL && env.GRADE_APP_ID && env.GRADE_API_KEY)) problems.push("Grade keys are not set: the client and creator portal is running in demo mode with sample data.");
+  if (!(env.GRADE_BASE_URL && env.GRADE_APP_ID && env.GRADE_API_KEY)) problems.push("Grade keys are not set: live portal requests will fail until Grade is configured (explicit demo mode is for isolated previews only).");
   if (!env.VERCEL && !env.TRUSTED_IP_HEADER) problems.push("TRUSTED_IP_HEADER is not set: rate limits use the last x-forwarded-for entry, which is only trustworthy behind exactly one reverse proxy. Behind Cloudflare set it to cf-connecting-ip.");
   if (!env.CRON_SECRET) problems.push("CRON_SECRET is not set: the scheduled job (/api/cron/run) refuses every call, so email retries and payment checks only run as a fallback after normal traffic.");
   if (env.DATABASE_URL && !/pool|pgbouncer|-pooler/i.test(env.DATABASE_URL) && env.VERCEL) problems.push("DATABASE_URL doesn't look like a pooled connection string. On serverless hosting use the provider's pooled URL so connections aren't exhausted.");

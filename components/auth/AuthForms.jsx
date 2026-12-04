@@ -163,7 +163,7 @@ export function SignupForm({ defaultType = "client" }) {
         <label className="flex items-start gap-2.5 text-[13px] font-medium text-forest/70">
           <input type="checkbox" name="terms" defaultChecked={v.terms} className="mt-0.5 size-4 accent-[#002F1F]" />
           <span>
-            I agree to VGA&apos;s handling of my data as described in the <Link href="/privacy" className="font-bold text-forest underline decoration-orange underline-offset-2">Privacy Policy</Link>.
+            I agree to VGA&apos;s handling of my data as described in the <Link href="/privacy-policy" className="font-bold text-forest underline decoration-orange underline-offset-2">Privacy Policy</Link>.
           </span>
         </label>
         {e.terms && <p className="mt-1.5 text-[12.5px] font-semibold text-red-700">{e.terms}</p>}

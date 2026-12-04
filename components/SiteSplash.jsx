@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { LoadingScreen } from "./LoadingMark";
-
-const KEY = "vga_splash_seen";
+import { SPLASH_KEY as KEY } from "@/lib/splash";
 
 // Brand splash on the first page of a visit (once per browser session).
 // It is in the server HTML, so it covers the page from the first paint with no flash.
-// The inline script hides it before paint on later pages; <noscript> hides it without JS.
+// On later pages an inline script in the root layout's <head> hides it before paint (a <script>
+// rendered here would never run when React renders it in the browser); <noscript> hides it without JS.
 // It leaves after the page has loaded and the mark has finished drawing (≈1.3s), never later
 // than 2.6s, and the page underneath is fully rendered the whole time (no SEO impact).
 export default function SiteSplash() {
@@ -36,11 +36,6 @@ export default function SiteSplash() {
   if (state === "gone") return null;
   return (
     <div className="vga-splash" data-state={state}>
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `try{if(sessionStorage.getItem("${KEY}")==="1")document.documentElement.classList.add("vga-splash-seen")}catch(e){}`,
-        }}
-      />
       <noscript>
         <style>{`.vga-splash{display:none}`}</style>
       </noscript>

@@ -1,11 +1,10 @@
-import { RefreshCw } from "lucide-react";
 import Reveal from "./Reveal";
 import { cycle } from "@/lib/content";
 
 // The brief's 8-step campaign cycle (§8), grouped into four phases of two steps.
 // Desktop: one orange rail runs across the four phase markers, with two step cards under each.
 // Phones and tablets: phases stack, each with its own short rail.
-// compact: one short line per step (homepage); full: the longer description.
+// compact: titles only (homepage); full: the longer description.
 const phases = ["Plan", "Deliver", "Verify & pay", "Review & improve"];
 
 export default function CycleTimeline({ compact = false }) {
@@ -30,7 +29,7 @@ export default function CycleTimeline({ compact = false }) {
             </div>
 
             <ul className="mt-6 space-y-3">
-              {cycle.slice(p * 2, p * 2 + 2).map(({ icon: Icon, title, short, body }, j) => {
+              {cycle.slice(p * 2, p * 2 + 2).map(({ icon: Icon, title, body }, j) => {
                 const n = p * 2 + j + 1;
                 return (
                   <li
@@ -48,7 +47,7 @@ export default function CycleTimeline({ compact = false }) {
                       </span>
                     </div>
                     <h3 className="mt-4 text-base leading-6 font-semibold tracking-[-0.02em] text-soft md:text-[17px]">{title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed font-medium text-soft/60">{compact ? short : body}</p>
+                    {!compact && <p className="mt-1 text-sm leading-relaxed font-medium text-soft/60">{body}</p>}
                   </li>
                 );
               })}
@@ -57,13 +56,6 @@ export default function CycleTimeline({ compact = false }) {
         ))}
       </ol>
 
-      {/* The cycle closes: step 8 feeds step 1. */}
-      <Reveal delay={0.3} className="mt-10 flex justify-center">
-        <p className="inline-flex items-center gap-2.5 rounded-full border border-dashed border-orange/35 bg-orange/[0.06] px-4 py-2 text-[13px] font-medium text-soft/75">
-          <RefreshCw className="size-3.5 text-orange" aria-hidden="true" />
-          Optimisation feeds the next Brand Brief, so every campaign starts sharper.
-        </p>
-      </Reveal>
     </div>
   );
 }

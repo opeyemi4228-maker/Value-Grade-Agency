@@ -7,6 +7,7 @@ import clsx from "clsx";
 import {
   Bell,
   ExternalLink,
+  Plug,
   Inbox,
   LayoutDashboard,
   LogOut,
@@ -33,6 +34,7 @@ const NAV = [
   { href: "/admin/subscribers", label: "Subscribers", icon: MailPlus },
   { href: "/admin/accounts", label: "Portal accounts", icon: UserCog },
   { href: "/admin/wallets", label: "Wallets", icon: Wallet },
+  { href: "/admin/grade", label: "Grade", icon: Plug },
 ];
 const NAV_BOTTOM = [{ href: "/admin/settings", label: "Settings", icon: Settings }];
 

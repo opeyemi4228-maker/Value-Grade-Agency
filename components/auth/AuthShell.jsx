@@ -24,7 +24,7 @@ export default function AuthShell({ title, intro, children, footer }) {
           {footer && <div className="mt-6 text-center text-sm font-medium text-muted">{footer}</div>}
         </main>
         <p className="text-[12px] font-medium text-forest/40">
-          © {new Date().getFullYear()} Value Grade Agency · <Link href="/privacy" className="hover:text-forest">Privacy</Link> · <Link href="/contact" className="hover:text-forest">Help</Link>
+          © {new Date().getFullYear()} Value Grade Agency · <Link href="/privacy-policy" className="hover:text-forest">Privacy</Link> · <Link href="/contact" className="hover:text-forest">Help</Link>
         </p>
       </div>
 

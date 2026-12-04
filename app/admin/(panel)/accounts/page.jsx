@@ -33,9 +33,11 @@ export default async function AccountsPage({ searchParams }) {
       (!q || [u.name, u.email, u.company, u.grade_email].filter(Boolean).join(" ").toLowerCase().includes(q)),
   );
   let campaigns = [];
+  let campaignsFailed = false;
   try {
     campaigns = (await listCampaigns({ limit: 200 })).campaigns;
   } catch (err) {
+    campaignsFailed = true;
     console.error("[admin] Grade campaigns", err);
   }
   const counts = { pending: users.filter((u) => u.status === "pending").length };
@@ -79,7 +81,7 @@ export default async function AccountsPage({ searchParams }) {
                   <AccountDelete id={u.id} email={u.email} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <AccountEditor account={{ id: u.id, type: u.type, status: u.status, email: u.email, grade_email: u.grade_email, campaignIds: u.campaign_ids || [], can_edit: u.can_edit, can_pay: u.can_pay, is_staff: u.is_staff }} campaigns={campaigns} />
+                  <AccountEditor account={{ id: u.id, type: u.type, status: u.status, email: u.email, grade_email: u.grade_email, campaignIds: u.campaign_ids || [], can_edit: u.can_edit, can_pay: u.can_pay, is_staff: u.is_staff }} campaigns={campaigns} campaignsFailed={campaignsFailed} />
                 </div>
               </div>
             </Card>

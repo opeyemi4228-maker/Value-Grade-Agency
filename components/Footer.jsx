@@ -1,12 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import Logo from "./Logo";
 import CookieSettingsButton from "./CookieSettingsButton";
-import Newsletter from "./Newsletter";
-import RollText from "./RollText";
 import { footerNav, site } from "@/lib/site";
 
 const socialIcons = {
@@ -18,22 +15,6 @@ const socialIcons = {
   ),
   X: <path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.59l5.24 6.93 6.07-6.93Zm-1.29 19.5h2.04L6.49 3.24H4.3l13.31 17.41Z" />,
 };
-
-function Clock() {
-  const [time, setTime] = useState("--:--");
-  useEffect(() => {
-    const tick = () => setTime(new Date().toLocaleTimeString("en-GB", { timeZone: site.timeZone, hour: "2-digit", minute: "2-digit" }));
-    tick();
-    const id = setInterval(tick, 30000);
-    return () => clearInterval(id);
-  }, []);
-  return (
-    <p className="flex items-center gap-2.5 text-sm font-medium whitespace-nowrap text-soft/60 tabular-nums">
-      <span className="size-1.5 animate-pulse-dot rounded-full bg-orange" aria-hidden="true" />
-      <b className="font-bold text-soft">{site.city}</b> time <span className="text-soft">{time}</span>
-    </p>
-  );
-}
 
 // Giant ghost wordmark, scaled so it always spans the full footer width.
 function FitWord({ text }) {
@@ -62,6 +43,9 @@ function FitWord({ text }) {
   );
 }
 
+const linkClass =
+  "flex min-h-12 w-full items-center py-2 text-left text-[15px] leading-snug font-medium text-soft/80 transition-all duration-300 hover:pl-[7px] hover:text-orange sm:text-base";
+
 export default function Footer() {
   // The dot grid follows the pointer through a CSS mask.
   const onPointerMove = (e) => {
@@ -89,69 +73,33 @@ export default function Footer() {
       />
 
       <div className="gutter">
-        <div className="flex flex-col items-start gap-6 border-b border-soft/14 py-10 sm:flex-row sm:items-center sm:justify-between">
-          <Logo tagline />
-          <Clock />
-        </div>
-
-        <div className="grid grid-cols-2 gap-x-6 gap-y-12 border-b border-soft/14 py-14 sm:py-16 md:gap-x-12 lg:grid-cols-3 lg:gap-x-16 lg:py-20">
-          <div className="col-span-2">
-            <Link
-              href="/contact"
-              className="group inline-flex items-baseline gap-3 border-b border-soft/14 pb-3 text-[clamp(2rem,4.5vw,3.5rem)] leading-none font-semibold tracking-[-0.03em] transition-[gap,border-color] duration-300 hover:gap-5 hover:border-soft"
-            >
-              <RollText text="Let’s talk" className="leading-[1.12]" />
-              <ArrowUpRight className="size-[0.42em] shrink-0 text-orange transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
-            </Link>
-            <p className="mt-8 max-w-[46ch] text-base leading-relaxed font-medium text-soft/65 sm:text-[17px]">
-              <b className="font-bold text-soft">Performance marketing and creator campaigns</b>, with verified results and payouts your finance team can trace.
-            </p>
-            <ul className="mt-8 flex flex-wrap gap-x-7 gap-y-3 text-[15px] font-medium text-soft/75">
-              <li>
-                <a href={`mailto:${site.email}`} className="inline-flex items-center gap-2 transition-colors hover:text-soft">
-                  <Mail className="size-4 text-orange" aria-hidden="true" /> {site.email}
-                </a>
-              </li>
-              {site.phone && (
-                <li>
-                  <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-2 transition-colors hover:text-soft">
-                    <Phone className="size-4 text-orange" aria-hidden="true" /> {site.phone}
-                  </a>
-                </li>
-              )}
-              {site.whatsapp && (
-                <li>
-                  <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 transition-colors hover:text-soft">
-                    <MessageCircle className="size-4 text-orange" aria-hidden="true" /> WhatsApp
-                  </a>
-                </li>
-              )}
-              <li className="inline-flex items-center gap-2">
-                <MapPin className="size-4 text-orange" aria-hidden="true" /> {site.address}
-              </li>
-            </ul>
+        {/* Footer copy and groups: Website Handbook, Part 3 "Footer" and Part 4 §2. */}
+        <div className="grid gap-12 border-b border-soft/14 py-14 sm:py-16 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:py-20">
+          <div>
+            <Logo />
+            <p className="mt-6 max-w-[40ch] text-base leading-relaxed font-medium text-soft/70 sm:text-[17px]">{site.tagline}</p>
           </div>
 
-          <div className="col-span-2 md:col-span-1">
-            <h2 className="mb-4 text-xs font-bold tracking-wider text-orange uppercase">The VGA Brief</h2>
-            <p className="mb-6 text-base leading-relaxed font-medium text-soft/70">Campaign insight. Verified results. Zero noise.</p>
-            <Newsletter />
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4 md:gap-x-8">
+            {footerNav.map((group) => (
+              <nav key={group.title} aria-label={group.title}>
+                <h2 className="mb-4 text-xs font-bold tracking-wider text-orange uppercase">{group.title}</h2>
+                <ul>
+                  {group.links.map((link) => (
+                    <li key={link.label} className="border-b border-soft/10 last:border-0">
+                      {link.cookieSettings ? (
+                        <CookieSettingsButton className={linkClass}>{link.label}</CookieSettingsButton>
+                      ) : (
+                        <Link href={link.href} className={linkClass}>
+                          {link.label}
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
           </div>
-
-          {footerNav.map((group) => (
-            <div key={group.title}>
-              <h2 className="mb-4 text-xs font-bold tracking-wider text-orange uppercase">{group.title}</h2>
-              <ul>
-                {group.links.map((link) => (
-                  <li key={link.href} className="border-b border-soft/10 last:border-0">
-                    <Link href={link.href} className="flex min-h-12 items-center py-2 text-[15px] leading-snug font-medium text-soft/80 transition-all duration-300 hover:pl-[7px] hover:text-orange sm:text-base">
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
         </div>
 
         <FitWord text="Value Grade" />
@@ -159,29 +107,13 @@ export default function Footer() {
 
       <div className="border-t border-soft/14 gutter pt-7 pb-10">
         <div className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
-          <div>
-            <ul className="mb-1 flex flex-wrap gap-x-6 text-sm font-medium text-soft/70">
-              <li><Link href="/privacy" className="inline-flex min-h-10 items-center transition-colors hover:text-soft">Privacy Policy</Link></li>
-              <li><CookieSettingsButton className="inline-flex min-h-10 items-center transition-colors hover:text-soft" /></li>
-              <li><Link href="/compliance" className="inline-flex min-h-10 items-center transition-colors hover:text-soft">Compliance & Trust</Link></li>
-              <li><Link href="/login" className="inline-flex min-h-10 items-center transition-colors hover:text-soft">Client log in</Link></li>
-            </ul>
-            <p className="flex flex-wrap gap-x-2 text-sm leading-relaxed text-soft/50" suppressHydrationWarning>
-              <span>© {new Date().getFullYear()} {site.name}. All rights reserved.</span>
-              <span aria-hidden="true">·</span>
-              <span>
-                Built by{" "}
-                <a
-                  href="https://www.bitlayerx.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-soft/75 underline decoration-orange/60 underline-offset-4 transition-colors hover:text-soft hover:decoration-orange"
-                >
-                  BitLayerx Technologies
-                </a>
-              </span>
-            </p>
-          </div>
+          <p className="flex flex-wrap items-center gap-x-2 text-sm leading-relaxed text-soft/50" suppressHydrationWarning>
+            <span>© {new Date().getFullYear()} {site.name}. All rights reserved.</span>
+            <span aria-hidden="true">·</span>
+            <Link href="/login" className="inline-flex min-h-10 items-center font-medium text-soft/70 transition-colors hover:text-soft">
+              Log in
+            </Link>
+          </p>
           <ul className="flex gap-1.5">
             {site.socials.map((s) => (
               <li key={s.label}>

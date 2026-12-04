@@ -85,10 +85,10 @@ export function Gauge({ value, label, sublabel }) {
           return (
             <line
               key={i}
-              x1={cx + inner * Math.cos(a)}
-              y1={cy - inner * Math.sin(a)}
-              x2={cx + r2 * Math.cos(a)}
-              y2={cy - r2 * Math.sin(a)}
+              x1={(cx + inner * Math.cos(a)).toFixed(2)}
+              y1={(cy - inner * Math.sin(a)).toFixed(2)}
+              x2={(cx + r2 * Math.cos(a)).toFixed(2)}
+              y2={(cy - r2 * Math.sin(a)).toFixed(2)}
               stroke={on ? (i === lit - 1 ? "#FF6A00" : "#002F1F") : "#002F1F"}
               strokeOpacity={on ? 1 : 0.1}
               strokeWidth={long ? 3 : 2.2}
@@ -177,6 +177,7 @@ const STATUS_TONE = {
   sending: "orange", pending_approval: "orange", unknown: "orange", failed: "red", FAILED: "red", credited: "green", declined: "red",
   PROCESSING: "orange", SUBMITTED: "orange", PENDING_VERIFICATION: "orange", DECLINED: "red", TRACKING: "green", QUEUED: "orange",
   complete: "green", invited: "orange", email_verified: "orange", flow_started: "orange", in_progress: "orange", error: "red", canceled: "grey", deleted: "grey",
+  open: "orange", resolved: "green", rejected: "red", verified: "green", missing: "orange", signed: "green", to_sign: "orange", new_terms: "orange", sent: "orange", signed_up: "green", not_sent: "grey", no_terms: "grey",
 };
 
 export function Badge({ status, children }) {

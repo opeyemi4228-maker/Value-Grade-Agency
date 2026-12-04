@@ -1,19 +1,27 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 import { Loader2 } from "lucide-react";
 import { saveAccount } from "@/app/admin/accounts-actions";
 
 const input = "h-10 w-full rounded-lg border border-line bg-white px-3 text-[13.5px] text-forest outline-none focus:border-forest/50";
 
-export default function AccountEditor({ account, campaigns }) {
+export default function AccountEditor({ account, campaigns, campaignsFailed = false }) {
   const [state, action, pending] = useActionState(saveAccount, {});
   const linked = new Set(account.campaignIds);
   const known = new Set(campaigns.map((c) => c.campaignId));
   const unknownLinked = account.campaignIds.filter((id) => !known.has(id));
 
+  // Submit without React's automatic form reset: a reset would snap the fields back to the values
+  // the page loaded with (e.g. Status "Pending" after activating), and a second Save would undo it.
+  function submit(event) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    startTransition(() => action(data));
+  }
+
   return (
-    <form action={action} className="space-y-4">
+    <form onSubmit={submit} className="space-y-4">
       <input type="hidden" name="id" value={account.id} />
       <input type="hidden" name="type" value={account.type} />
 
@@ -30,8 +38,10 @@ export default function AccountEditor({ account, campaigns }) {
                 </label>
               ))}
             </div>
-          ) : (
+          ) : campaignsFailed ? (
             <p className="mt-1 text-[12.5px] text-forest/55">Couldn&apos;t load campaigns from Grade. Paste campaign IDs below.</p>
+          ) : (
+            <p className="mt-1 text-[12.5px] text-forest/55">No campaigns in Grade yet. Create one in Grade and it appears here, or tick &ldquo;Create &amp; edit campaigns&rdquo; so this client can set up their own.</p>
           )}
           <label className="mt-3 block text-[12px] font-semibold text-forest/70">Other campaign IDs (comma separated)
             <input name="extraCampaigns" defaultValue={unknownLinked.join(", ")} className={`${input} mt-1`} />

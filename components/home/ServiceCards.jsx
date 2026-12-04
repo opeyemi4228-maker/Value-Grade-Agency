@@ -4,19 +4,20 @@ import Reveal from "../Reveal";
 import { services } from "@/lib/content";
 
 // Brief §8 services as product cards: a small UI view on a dark-green panel, then title and copy.
-// Fictional names and placeholder figures only.
+// Labels only: no names, totals or other figures (Website Handbook, Part 4 §8).
+const bar = "block h-2 rounded-full bg-forest/10";
 const ui = "rounded-xl bg-white text-forest shadow-[0_20px_40px_-20px_rgb(0_0_0/0.6)]";
 const tiny = "text-[10px] font-bold tracking-wider text-forest/45 uppercase";
 
 function Campaigns() {
-  const rows = [["Adaeze O.", "4 / 4", 100], ["Tobi K.", "2 / 3", 66], ["Kemi M.", "1 / 2", 50]];
+  const rows = [["a", "Delivered", 100, "w-20"], ["b", "In review", 66, "w-16"], ["c", "Scheduled", 40, "w-24"]];
   return (
     <div className={clsx(ui, "w-full max-w-[17rem] p-4")}>
-      <div className="flex items-center justify-between"><p className={tiny}>Q4 Launch</p><span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-700">ACTIVE</span></div>
+      <div className="flex items-center justify-between"><p className={tiny}>Campaign</p><span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-700">ACTIVE</span></div>
       <ul className="mt-3 space-y-2.5">
-        {rows.map(([n, p, w]) => (
+        {rows.map(([n, p, w, bw]) => (
           <li key={n}>
-            <div className="flex justify-between text-[11.5px] font-semibold"><span>{n}</span><span className="font-semibold text-forest/50">{p} posts</span></div>
+            <div className="flex items-center justify-between text-[11.5px] font-semibold"><span className={clsx(bar, bw)} /><span className="font-semibold text-forest/50">{p}</span></div>
             <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-forest/8"><div className={clsx("h-full rounded-full", w === 100 ? "bg-forest" : "bg-orange")} style={{ width: `${w}%` }} /></div>
           </li>
         ))}
@@ -28,8 +29,8 @@ function Campaigns() {
 function Performance() {
   return (
     <div className={clsx(ui, "w-full max-w-[17rem] p-4")}>
-      <p className={tiny}>Verified sign-ups</p>
-      <p className="mt-1 text-2xl font-bold tabular-nums">3,412</p>
+      <p className={tiny}>Tracked results</p>
+      <p className="mt-1 text-[15px] font-bold">Against the objective</p>
       <svg viewBox="0 0 200 60" className="mt-2 h-14 w-full" fill="none" preserveAspectRatio="none">
         <path d="M0 55 C30 52 45 42 70 44 S110 30 130 28 S170 12 200 6" stroke="#FF6A00" strokeWidth="2.5" strokeLinecap="round" />
         <path d="M0 55 C30 52 45 42 70 44 S110 30 130 28 S170 12 200 6 V60 H0Z" fill="#FF6A00" opacity="0.12" />
@@ -40,14 +41,14 @@ function Performance() {
 }
 
 function Payouts() {
-  const items = [[Landmark, "Adaeze O.", "₦450,000", "ml-6"], [Smartphone, "Tobi K.", "₦380,000", "ml-0"], [Wallet, "Kemi M.", "₦520,000", "ml-10"]];
+  const items = [[Landmark, "a", "w-20", "ml-6"], [Smartphone, "b", "w-16", "ml-0"], [Wallet, "c", "w-24", "ml-10"]];
   return (
     <div className="w-full max-w-[17rem] space-y-2">
-      {items.map(([Icon, n, a, ml]) => (
+      {items.map(([Icon, n, bw, ml]) => (
         <div key={n} className={clsx(ui, ml, "flex items-center gap-2.5 px-3 py-2")}>
           <span className="grid size-7 place-items-center rounded-lg bg-forest text-orange"><Icon className="size-3.5" /></span>
-          <span className="flex-1 text-[12px] font-semibold">{n}</span>
-          <span className="text-[12px] font-bold tabular-nums">{a}</span>
+          <span className="flex-1"><span className={clsx(bar, bw)} /></span>
+          <span className="text-[11px] font-bold text-forest/60">Approved</span>
           <span className="grid size-4 place-items-center rounded-full bg-emerald-600 text-white"><Check className="size-2.5" strokeWidth={3.5} /></span>
         </div>
       ))}
@@ -60,8 +61,8 @@ function Kyc() {
   return (
     <div className={clsx(ui, "w-full max-w-[17rem] p-4")}>
       <div className="flex items-center gap-2.5">
-        <span className="grid size-8 place-items-center rounded-full bg-orange text-[10px] font-semibold text-ink">ZB</span>
-        <span><span className="flex items-center gap-1 text-[12px] font-bold">Zainab B. <BadgeCheck className="size-3.5 text-orange-deep" /></span><span className="block text-[10px] text-forest/50">Fashion · Instagram</span></span>
+        <span className="grid size-8 place-items-center rounded-full bg-orange text-ink"><BadgeCheck className="size-4" /></span>
+        <span className="text-[12px] font-bold">Partner checks</span>
       </div>
       <ul className="mt-3 space-y-1.5">
         {checks.map(([t, ok]) => (
@@ -81,8 +82,8 @@ function Analytics() {
     <div className={clsx(ui, "w-full max-w-[17rem] p-4")}>
       <div className="flex items-center justify-between"><p className={tiny}>Campaign report</p><FileText className="size-4 text-orange-deep" /></div>
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <div className="rounded-lg bg-cream p-2"><p className="text-[9px] font-semibold text-forest/50">Reach</p><p className="text-sm font-semibold">1.8M</p></div>
-        <div className="rounded-lg bg-cream p-2"><p className="text-[9px] font-semibold text-forest/50">Cost / result</p><p className="text-sm font-semibold">₦2,491</p></div>
+        <div className="rounded-lg bg-cream p-2"><p className="text-[9px] font-semibold text-forest/50">Reach</p><span className={clsx(bar, "mt-1.5 w-12")} /></div>
+        <div className="rounded-lg bg-cream p-2"><p className="text-[9px] font-semibold text-forest/50">Cost per result</p><span className={clsx(bar, "mt-1.5 w-10")} /></div>
       </div>
       <div className="mt-3 flex h-12 items-end gap-1.5">
         {bars.map((h, i) => <span key={i} className={clsx("flex-1 rounded-t", i === bars.length - 1 ? "bg-orange" : "bg-forest/80")} style={{ height: `${h}%` }} />)}
@@ -95,7 +96,7 @@ function Enterprise() {
   const lanes = [["Always-on creators", "w-[88%]", "ml-0", "bg-forest"], ["Product launch", "w-[40%]", "ml-[10%]", "bg-orange"], ["Seasonal push", "w-[34%]", "ml-[56%]", "bg-emerald"]];
   return (
     <div className={clsx(ui, "w-full max-w-[17rem] p-4")}>
-      <div className="flex items-center justify-between"><p className={tiny}>2027 programme</p><CalendarRange className="size-4 text-orange-deep" /></div>
+      <div className="flex items-center justify-between"><p className={tiny}>Annual programme</p><CalendarRange className="size-4 text-orange-deep" /></div>
       <div className="mt-2 grid grid-cols-4 text-[8.5px] font-bold text-forest/35"><span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span></div>
       <ul className="mt-2 space-y-2.5">
         {lanes.map(([t, w, ml, c]) => (

@@ -8,7 +8,8 @@ import clsx from "clsx";
 import { ArrowUpRight, CalendarDays, Mail, MessageCircle, Send, Sparkles, X } from "lucide-react";
 import { LogoMark } from "./Logo";
 import { CONSENT_EVENT, readConsent } from "@/lib/consent";
-import { bookingUrl, proposalUrl, site } from "@/lib/site";
+import { hasOptionalTools } from "@/lib/cookies";
+import { links, site } from "@/lib/site";
 
 const IDLE_MS = 20000; // show the nudge after 20s without scrolling, typing or moving
 const DISMISS_KEY = "vga-help-dismissed";
@@ -18,10 +19,10 @@ const POP_QUERY = "(min-width: 640px) and (min-height: 600px)";
 const EASE = [0.22, 1, 0.36, 1];
 
 const actions = [
-  { href: bookingUrl, icon: CalendarDays, title: "Book a Strategy Call", body: "30 minutes with a strategist", primary: true },
-  { href: proposalUrl, icon: Send, title: "Request a Proposal", body: "Get a recommended campaign plan" },
-  { href: "/contact?intent=creator", icon: Sparkles, title: "I'm a creator", body: "Join the creator network" },
-  site.whatsapp && { href: site.whatsapp, icon: MessageCircle, title: "Chat on WhatsApp", body: "Quick questions, answered", external: true },
+  { href: links.booking, icon: CalendarDays, title: "Book a Strategy Call", body: "Talk through your audience and objective", primary: true },
+  { href: links.proposal, icon: Send, title: "Request a Proposal", body: "Share your brief, markets and timing" },
+  { href: links.creatorEnquiry, icon: Sparkles, title: "Send a Creator Enquiry", body: "Introduce yourself and your audience" },
+  site.whatsapp && { href: site.whatsapp, icon: MessageCircle, title: "Chat on WhatsApp", body: "Send the team a message", external: true },
   { href: `mailto:${site.email}`, icon: Mail, title: "Email us", body: site.email, external: true },
 ].filter(Boolean);
 
@@ -71,7 +72,7 @@ export default function HelpNudge() {
   const launcherRef = useRef(null);
 
   useEffect(() => {
-    if (readConsent()) setReady(true);
+    if (!hasOptionalTools || readConsent()) setReady(true);
     const onConsent = () => setReady(true);
     window.addEventListener(CONSENT_EVENT, onConsent);
     return () => window.removeEventListener(CONSENT_EVENT, onConsent);
