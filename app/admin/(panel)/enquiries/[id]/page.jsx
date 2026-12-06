@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Mail, MessageCircle, Phone } from "lucide-react";
+import { ArrowLeft, CalendarClock, Mail, MessageCircle, Phone, UserRound } from "lucide-react";
 import { CopyButton, DeleteEnquiry, NoteForm, NoteItem, StatusPipeline } from "@/components/admin/EnquiryControls";
-import { fmtDateTime, fmtHours, timeAgo } from "@/components/admin/format";
-import { Avatar, Card, IntentBadge, SampleTag, StatusBadge, btn } from "@/components/admin/ui";
+import { fmtDate, fmtDateTime, fmtHours, timeAgo } from "@/components/admin/format";
+import { ContactEditor, LeadForm } from "@/components/admin/LeadControls";
+import { Avatar, Card, IntentBadge, PriorityFlag, SampleTag, StatusBadge, btn } from "@/components/admin/ui";
+import { fmtMoney, followState, todayKey } from "@/lib/admin/lead";
 import { requireAdmin } from "@/lib/admin/auth";
 import { INTENT_META } from "@/lib/admin/metrics";
-import { getEnquiry } from "@/lib/admin/store";
+import { getEnquiry, leadSuggestions } from "@/lib/admin/store";
 
 export async function generateMetadata({ params }) {
   const e = await getEnquiry((await params).id);
@@ -35,8 +37,10 @@ function Field({ label, children, copy }) {
 export default async function EnquiryPage({ params }) {
   await requireAdmin();
   const { id } = await params;
-  const e = await getEnquiry(id);
+  const [e, suggestions] = await Promise.all([getEnquiry(id), leadSuggestions()]);
   if (!e) notFound();
+  const today = todayKey();
+  const follow = followState(e, today);
 
   const creator = e.intent === "creator";
   const back = creator ? "/admin/creators" : "/admin/enquiries";
@@ -58,6 +62,7 @@ export default async function EnquiryPage({ params }) {
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-[1.55rem] font-extrabold tracking-[-0.03em] text-forest">{e.company || e.fullName}</h1>
               <StatusBadge status={e.status} />
+              <PriorityFlag priority={e.priority} />
               {e.sample && <SampleTag />}
             </div>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-forest/60">
@@ -66,6 +71,17 @@ export default async function EnquiryPage({ params }) {
               <span>{INTENT_META[e.intent]?.label}</span>
               <span aria-hidden="true">·</span>
               <span title={fmtDateTime(e.createdAt)}>Received {timeAgo(e.createdAt)}</span>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1">
+                <UserRound className="size-3.5" aria-hidden="true" />
+                {e.owner || "Unassigned"}
+              </span>
+              {e.dealValue != null && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-bold text-forest">{fmtMoney(e.dealValue, e.dealCurrency)}</span>
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -86,7 +102,14 @@ export default async function EnquiryPage({ params }) {
         </div>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+      {(follow === "overdue" || follow === "today") && (
+        <div className={`mb-4 flex items-center gap-3 rounded-2xl px-4 py-3 text-[13px] font-semibold ${follow === "overdue" ? "bg-[#fdecea] text-[#8a1c13]" : "bg-orange/10 text-orange-deep"}`} role="status">
+          <CalendarClock className="size-4 shrink-0" aria-hidden="true" />
+          {follow === "overdue" ? `Follow-up was due on ${fmtDate(`${e.followUpOn}T12:00:00Z`)}.` : "Follow-up is due today."} Log what happened in a note, then set the next date.
+        </div>
+      )}
+
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex min-w-0 flex-col gap-4">
           <Card title="Message">
             <blockquote className="rounded-xl border-l-[3px] border-orange bg-cream/60 px-5 py-4 text-[14.5px] leading-relaxed whitespace-pre-wrap text-forest">{e.message}</blockquote>
@@ -97,7 +120,7 @@ export default async function EnquiryPage({ params }) {
             )}
           </Card>
 
-          <Card title="Details">
+          <ContactEditor enquiry={e} creator={creator}>
             <dl className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
               <Field label="Full name">{e.fullName}</Field>
               <Field label={creator ? "Channel / handle" : "Company"}>{e.company}</Field>
@@ -115,7 +138,7 @@ export default async function EnquiryPage({ params }) {
               {!creator && <Field label="Campaign type">{e.campaignType}</Field>}
               {!creator && <Field label="Budget range">{e.budget}</Field>}
             </dl>
-          </Card>
+          </ContactEditor>
 
           <Card title={`Internal notes${e.notes?.length ? ` (${e.notes.length})` : ""}`}>
             {e.notes?.length > 0 && (
@@ -130,6 +153,9 @@ export default async function EnquiryPage({ params }) {
         </div>
 
         <div className="flex flex-col gap-4">
+          <Card title="Lead">
+            <LeadForm enquiry={e} owners={suggestions.owners} tags={suggestions.tags} today={today} />
+          </Card>
           <Card title="Pipeline">
             <StatusPipeline id={e.id} status={e.status} />
           </Card>

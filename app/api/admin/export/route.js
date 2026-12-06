@@ -29,6 +29,12 @@ const ENQUIRY_COLS = [
   { label: "Campaign type", get: (e) => e.campaignType },
   { label: "Budget", get: (e) => e.budget },
   { label: "Message", get: (e) => e.message },
+  { label: "Owner", get: (e) => e.owner },
+  { label: "Priority", get: (e) => e.priority },
+  { label: "Next follow-up", get: (e) => e.followUpOn },
+  { label: "Deal value", get: (e) => e.dealValue },
+  { label: "Deal currency", get: (e) => (e.dealValue != null ? e.dealCurrency : "") },
+  { label: "Tags", get: (e) => (e.tags || []).join(", ") },
   { label: "Notes", get: (e) => (e.notes || []).map((n) => `[${n.at}] ${n.text}`).join("\n") },
   { label: "Sample", get: (e) => (e.sample ? "yes" : "") },
 ];

@@ -3,8 +3,9 @@ import Link from "next/link";
 import clsx from "clsx";
 import { ChevronLeft, ChevronRight, Download, Inbox } from "lucide-react";
 import { INTENT_META } from "@/lib/admin/metrics";
+import { todayKey } from "@/lib/admin/lead";
 import { PAGE_SIZE, filterEnquiries } from "@/lib/admin/query";
-import { STATUSES, getDb } from "@/lib/admin/store";
+import { STATUSES, getDb, leadSuggestions } from "@/lib/admin/store";
 import EnquiryTable from "./EnquiryTable";
 import FilterBar from "./FilterBar";
 import { EmptyState, PageHeader, btn } from "./ui";
@@ -19,7 +20,7 @@ const TABS = [
 ];
 
 export default async function EnquiryList({ basePath, params, lockedIntent, title, description }) {
-  const db = await getDb();
+  const [db, { owners }] = await Promise.all([getDb(), leadSuggestions()]);
   const pool = lockedIntent ? db.enquiries.filter((e) => e.intent === lockedIntent) : db.enquiries;
   const intent = lockedIntent || params.intent || "";
   const rows = filterEnquiries(pool, { ...params, intent });
@@ -38,7 +39,8 @@ export default async function EnquiryList({ basePath, params, lockedIntent, titl
     const s = q.toString();
     return s ? `${basePath}?${s}` : basePath;
   };
-  const exportQ = new URLSearchParams({ type: "enquiries", ...(intent && { intent }), ...(params.status && { status: params.status }), ...(params.q && { q: params.q }) });
+  const exportQ = new URLSearchParams({ type: "enquiries", ...(intent && { intent }) });
+  for (const k of ["status", "q", "owner", "priority", "follow", "tag", "sort"]) if (params[k]) exportQ.set(k, params[k]);
 
   return (
     <>
@@ -81,15 +83,15 @@ export default async function EnquiryList({ basePath, params, lockedIntent, titl
             </nav>
           )}
           <div className="pb-3">
-            <FilterBar params={params} showStatus={!lockedIntent} />
+            <FilterBar params={params} showStatus={!lockedIntent} owners={owners} />
           </div>
         </div>
 
         {slice.length ? (
-          <EnquiryTable rows={slice} showIntent={!lockedIntent} creator={lockedIntent === "creator"} />
+          <EnquiryTable rows={slice} showIntent={!lockedIntent} creator={lockedIntent === "creator"} owners={owners} today={todayKey()} />
         ) : (
           <EmptyState icon={Inbox} title={params.q ? `Nothing matches “${params.q}”` : "No enquiries here"}>
-            {params.q || params.status ? "Try a different search or filter." : "New submissions from the website will appear here."}
+            {["q", "status", "owner", "priority", "follow", "tag"].some((k) => params[k]) ? "Try a different search or filter." : "New submissions from the website will appear here."}
           </EmptyState>
         )}
 

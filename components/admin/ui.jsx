@@ -2,6 +2,7 @@
 import Link from "next/link";
 import clsx from "clsx";
 import { ArrowDown, ArrowUp } from "lucide-react";
+import { priorityMeta } from "@/lib/admin/lead";
 import { INTENT_META } from "@/lib/admin/metrics";
 import { fmtPct, initials } from "./format";
 
@@ -126,5 +127,17 @@ export function EmptyState({ icon: Icon, title, children, action }) {
       {children && <p className="mt-1.5 max-w-sm text-sm text-forest/60">{children}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
+  );
+}
+
+// Shown only for high and urgent leads, so normal rows stay quiet.
+export function PriorityFlag({ priority, always = false }) {
+  if (!always && priority !== "high" && priority !== "urgent") return null;
+  const meta = priorityMeta(priority);
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-px text-[10.5px] font-bold" style={{ color: meta.color, background: `${meta.color}14` }}>
+      <span className="size-1.5 rounded-full" style={{ background: meta.color }} aria-hidden="true" />
+      {meta.label}
+    </span>
   );
 }

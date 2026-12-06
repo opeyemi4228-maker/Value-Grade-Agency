@@ -20,25 +20,32 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { fmtMoney, priorityMeta } from "@/lib/admin/lead";
 import { RANGES } from "@/lib/admin/metrics";
 import { BarList, Gauge, ShareBar, Sparkline, TrendChart, TrendLegend, WeekdayBars } from "./charts";
-import { fmtDate, fmtHours, fmtNum, fmtPct, timeAgo } from "./format";
-import { Avatar, DeltaPill, IntentBadge, SampleTag, StatusBadge, btn } from "./ui";
+import { fmtDate, fmtHours, fmtNum, fmtPct, fmtShortDate, timeAgo } from "./format";
+import { Avatar, DeltaPill, IntentBadge, PriorityFlag, SampleTag, StatusBadge, btn } from "./ui";
 
 // ---- Widget registry ------------------------------------------------------------------
 
 const WIDGETS = [
+  { id: "pipeline", col: "main", title: "Lead pipeline", tag: "Pipeline", desc: "Open leads by stage with estimated deal value, won value and owner workload.", preview: "bars" },
   { id: "trend", col: "main", title: "Enquiries over time", tag: "Performance", desc: "Daily enquiries against the previous period, with the mix by enquiry type.", preview: "line" },
   { id: "recent", col: "main", title: "Latest enquiries", tag: "Inbox", desc: "The newest submissions from every form on the website.", preview: "table" },
   { id: "budgets", col: "main", title: "Budget ranges", tag: "Pipeline", desc: "Most common budget ranges entered on proposal requests.", preview: "bars" },
+  { id: "followups", col: "side", title: "Follow-ups", tag: "Operations", desc: "Leads whose follow-up date is today or overdue, then the next ones scheduled.", preview: "table" },
   { id: "weekday", col: "side", title: "Busiest day", tag: "Audience", desc: "Which weekdays bring in the most enquiries.", preview: "columns" },
   { id: "response", col: "side", title: "Reply rate", tag: "Operations", desc: "Share of enquiries with a reply logged, against the 80% target.", preview: "gauge" },
   { id: "newsletter", col: "side", title: "Newsletter growth", tag: "Audience", desc: "Total subscribers over the period.", preview: "line" },
   { id: "services", col: "side", title: "Most requested services", tag: "Strategy", desc: "Which VGA services brands ask about most.", preview: "bars" },
   { id: "activity", col: "side", title: "Recent activity", tag: "Operations", desc: "Status changes, notes and new submissions as they happen.", preview: "table" },
 ];
-const DEFAULT_ON = ["trend", "recent", "weekday", "response", "newsletter", "services"];
+const DEFAULT_ON = ["pipeline", "trend", "recent", "followups", "weekday", "response", "newsletter", "services"];
 const PREF_KEY = "vga-admin:widgets:v1";
+// Widgets added after a browser saved its layout are switched on once, so nobody misses them.
+const INTRODUCED = { pipeline: 2, followups: 2 };
+const PREF_VERSION_KEY = "vga-admin:widgets:version";
+const PREF_VERSION = 2;
 
 function useWidgetPrefs() {
   const [on, setOn] = useState(DEFAULT_ON);
@@ -46,7 +53,14 @@ function useWidgetPrefs() {
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
-      if (Array.isArray(saved)) setOn(saved.filter((id) => WIDGETS.some((w) => w.id === id)));
+      const seen = Number(localStorage.getItem(PREF_VERSION_KEY) || 1);
+      if (Array.isArray(saved)) {
+        const next = saved.filter((id) => WIDGETS.some((w) => w.id === id));
+        for (const [id, v] of Object.entries(INTRODUCED)) if (v > seen && !next.includes(id)) next.push(id);
+        setOn(next);
+        localStorage.setItem(PREF_KEY, JSON.stringify(next));
+      }
+      localStorage.setItem(PREF_VERSION_KEY, String(PREF_VERSION));
     } catch {}
     setReady(true);
   }, []);
@@ -299,6 +313,162 @@ function Kpi({ label, icon: Icon, k, href }) {
   );
 }
 
+const STAGE_META = {
+  new: { label: "New", color: "#eb6834" },
+  contacted: { label: "Contacted", color: "#2a78d6" },
+  qualified: { label: "Qualified", color: "#7a5bd6" },
+};
+
+function Totals({ totals, empty = "No value set", className }) {
+  if (!totals.length) return <span className={clsx("text-forest/40", className)}>{empty}</span>;
+  return (
+    <span className={className}>
+      {totals.map((t, i) => (
+        <span key={t.currency}>
+          {i > 0 && <span className="text-forest/30"> + </span>}
+          {fmtMoney(t.value, t.currency, { compact: true })}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function PipelineWidget({ p, onRemove }) {
+  const max = Math.max(1, ...p.stages.map((s) => s.count));
+  return (
+    <Widget
+      title="Lead pipeline"
+      onRemove={onRemove}
+      action={
+        <Link href="/admin/enquiries?sort=priority" className="hidden items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-forest/60 hover:bg-soft hover:text-forest sm:inline-flex">
+          Work the pipeline <ArrowUpRight className="size-3.5" aria-hidden="true" />
+        </Link>
+      }
+    >
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="rounded-xl bg-forest p-4 text-soft">
+          <p className="text-[11px] font-bold tracking-[0.1em] text-soft/60 uppercase">Open pipeline</p>
+          <Totals totals={p.openTotals} empty="—" className="mt-2 block text-[1.45rem] leading-tight font-extrabold tracking-[-0.03em] tabular-nums" />
+          <p className="mt-1 text-xs text-soft/60">{fmtNum(p.openCount)} open leads</p>
+        </div>
+        <div className="rounded-xl border border-line/80 p-4">
+          <p className="text-[11px] font-bold tracking-[0.1em] text-forest/45 uppercase">Won (converted)</p>
+          <Totals totals={p.wonTotals} empty="—" className="mt-2 block text-[1.45rem] leading-tight font-extrabold tracking-[-0.03em] text-[#0b6b45] tabular-nums" />
+          <p className="mt-1 text-xs text-forest/50">Estimated value of converted leads</p>
+        </div>
+        <Link href="/admin/enquiries?owner=none" className="group rounded-xl border border-line/80 p-4 hover:border-forest/25">
+          <p className="text-[11px] font-bold tracking-[0.1em] text-forest/45 uppercase">Unassigned</p>
+          <p className={clsx("mt-2 text-[1.45rem] leading-tight font-extrabold tracking-[-0.03em] tabular-nums", p.unassigned ? "text-orange-deep" : "text-forest")}>{fmtNum(p.unassigned)}</p>
+          <p className="mt-1 text-xs text-forest/50 group-hover:text-forest">{p.unassigned ? "Open leads with no owner. Assign them" : "Every open lead has an owner"}</p>
+        </Link>
+      </div>
+
+      <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div>
+          <p className="text-[13px] font-bold text-forest">By stage</p>
+          <ul className="mt-3 space-y-3">
+            {p.stages.map((s) => (
+              <li key={s.id}>
+                <Link href={`/admin/enquiries?status=${s.id}`} className="group block">
+                  <div className="flex items-baseline justify-between gap-3 text-[12.5px]">
+                    <span className="font-semibold text-forest/80 group-hover:text-forest">
+                      {STAGE_META[s.id].label} <span className="font-normal text-forest/45 tabular-nums">· {fmtNum(s.count)}</span>
+                    </span>
+                    <Totals totals={s.totals} empty="" className="font-bold text-forest tabular-nums" />
+                  </div>
+                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-forest/[0.06]">
+                    <div className="h-full rounded-full" style={{ width: `${(s.count / max) * 100}%`, background: STAGE_META[s.id].color }} />
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p className="text-[13px] font-bold text-forest">Open leads by owner</p>
+          {p.byOwner.length ? (
+            <ul className="mt-3 space-y-2">
+              {p.byOwner.map((o) => (
+                <li key={o.label}>
+                  <Link href={`/admin/enquiries?owner=${encodeURIComponent(o.label)}`} className="flex items-center gap-2.5 rounded-lg px-1 py-1 hover:bg-soft">
+                    <Avatar name={o.label} className="size-7 text-[10px]" />
+                    <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-forest">{o.label}</span>
+                    <span className="text-[13px] font-bold text-forest tabular-nums">{fmtNum(o.value)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-3 text-[13px] text-forest/50">No owners assigned yet. Open an enquiry and set an owner in the Lead panel.</p>
+          )}
+        </div>
+      </div>
+    </Widget>
+  );
+}
+
+function FollowUpRow({ e, today }) {
+  const overdue = e.followUpOn < today;
+  const isToday = e.followUpOn === today;
+  return (
+    <li>
+      <Link href={`/admin/enquiries/${e.id}`} className="flex items-center gap-3 rounded-lg px-1 py-2 hover:bg-soft">
+        <span className="h-8 w-1 shrink-0 rounded-full" style={{ background: priorityMeta(e.priority).color }} aria-hidden="true" />
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-1.5 text-[13px] font-semibold text-forest">
+            <span className="truncate">{e.company || e.fullName}</span>
+            <PriorityFlag priority={e.priority} />
+            {e.sample && <SampleTag />}
+          </span>
+          <span className="block truncate text-[11.5px] text-forest/50">{e.owner || "Unassigned"}</span>
+        </span>
+        <span className={clsx("shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-bold tabular-nums", overdue ? "bg-[#fdecea] text-[#b42318]" : isToday ? "bg-orange/12 text-orange-deep" : "bg-forest/[0.05] text-forest/65")}>
+          {isToday ? "Today" : fmtShortDate(`${e.followUpOn}T12:00:00Z`)}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+function FollowUpsWidget({ p, onRemove }) {
+  return (
+    <Widget
+      title="Follow-ups"
+      onRemove={onRemove}
+      action={
+        p.dueCount > 0 ? (
+          <span className="rounded-full bg-[#fdecea] px-2 py-0.5 text-[11px] font-bold text-[#b42318]">{fmtNum(p.dueCount)} due</span>
+        ) : null
+      }
+    >
+      {p.due.length > 0 ? (
+        <>
+          <p className="text-[11px] font-bold tracking-[0.1em] text-forest/45 uppercase">Due now</p>
+          <ul className="mt-1">{p.due.map((e) => <FollowUpRow key={e.id} e={e} today={p.today} />)}</ul>
+        </>
+      ) : (
+        <p className="rounded-xl bg-[#e6f4ec] px-3 py-2.5 text-[13px] font-semibold text-[#0b6b45]">Nothing due today. You&apos;re on top of it.</p>
+      )}
+      {p.upcoming.length > 0 && (
+        <>
+          <p className="mt-4 text-[11px] font-bold tracking-[0.1em] text-forest/45 uppercase">Coming up</p>
+          <ul className="mt-1">{p.upcoming.map((e) => <FollowUpRow key={e.id} e={e} today={p.today} />)}</ul>
+        </>
+      )}
+      {p.noFollowUp > 0 && (
+        <Link href="/admin/enquiries?follow=none&status=contacted" className="mt-4 block rounded-xl border border-dashed border-line px-3 py-2.5 text-[12.5px] text-forest/60 hover:border-forest/25 hover:text-forest">
+          <span className="font-bold text-forest">{fmtNum(p.noFollowUp)}</span> contacted or qualified {p.noFollowUp === 1 ? "lead has" : "leads have"} no next step set.
+        </Link>
+      )}
+      <div className="mt-4 flex justify-center">
+        <Link href="/admin/enquiries?follow=due&sort=followup" className={btn("secondary")}>
+          Show all due
+        </Link>
+      </div>
+    </Widget>
+  );
+}
+
 // ---- Main -----------------------------------------------------------------------------
 
 export default function Dashboard({ m, exportHref, emptyState }) {
@@ -309,6 +479,8 @@ export default function Dashboard({ m, exportHref, emptyState }) {
   const totalCur = m.byIntent.reduce((s, d) => s + d.value, 0);
 
   const render = {
+    pipeline: () => <PipelineWidget key="pipeline" p={m.pipeline} onRemove={() => remove("pipeline")} />,
+    followups: () => <FollowUpsWidget key="followups" p={m.pipeline} onRemove={() => remove("followups")} />,
     trend: () => (
       <Widget key="trend" title="Enquiries over time" onRemove={() => remove("trend")} action={<span className="hidden sm:block"><TrendLegend /></span>}>
         <div className="grid gap-6 xl:grid-cols-[180px_1fr]">

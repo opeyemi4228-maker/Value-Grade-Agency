@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import clsx from "clsx";
-import { LoaderCircle, Search } from "lucide-react";
+import { LoaderCircle, Search, X } from "lucide-react";
+import { FOLLOW_FILTERS, PRIORITIES } from "@/lib/admin/lead";
+import { SORTS } from "@/lib/admin/query";
 
 const STATUS_OPTIONS = [
   { id: "", label: "Open (not archived)" },
@@ -18,7 +20,7 @@ const STATUS_OPTIONS = [
 const selectCls =
   "h-9 rounded-full border border-line bg-white pr-8 pl-3.5 text-[13px] font-semibold text-forest outline-none focus:border-forest/30 focus:ring-4 focus:ring-forest/[0.06] appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 fill=%22none%22 stroke=%22%23002f1f%22 stroke-width=%222%22 viewBox=%220 0 24 24%22><path d=%22m6 9 6 6 6-6%22/></svg>')] bg-[length:12px] bg-[right_0.75rem_center] bg-no-repeat";
 
-export default function FilterBar({ params, showStatus = true, placeholder = "Search name, company, email…" }) {
+export default function FilterBar({ params, showStatus = true, owners, placeholder = "Search name, company, email, tag…" }) {
   const router = useRouter();
   const pathname = usePathname();
   const [pending, start] = useTransition();
@@ -67,10 +69,59 @@ export default function FilterBar({ params, showStatus = true, placeholder = "Se
           ))}
         </select>
       )}
+      {owners && (
+        <select aria-label="Owner" value={params.owner || ""} onChange={(e) => push({ owner: e.target.value })} className={selectCls}>
+          <option value="">Any owner</option>
+          <option value="none">Unassigned</option>
+          {owners.map((o) => (
+            <option key={o} value={o}>
+              {o}
+            </option>
+          ))}
+        </select>
+      )}
+      {owners && (
+        <select aria-label="Priority" value={params.priority || ""} onChange={(e) => push({ priority: e.target.value })} className={selectCls}>
+          <option value="">Any priority</option>
+          {PRIORITIES.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.label}
+            </option>
+          ))}
+        </select>
+      )}
+      {owners && (
+        <select aria-label="Follow-up" value={params.follow || ""} onChange={(e) => push({ follow: e.target.value })} className={selectCls}>
+          {FOLLOW_FILTERS.map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.label}
+            </option>
+          ))}
+        </select>
+      )}
       <select aria-label="Sort" value={params.sort || ""} onChange={(e) => push({ sort: e.target.value })} className={clsx(selectCls)}>
-        <option value="">Newest first</option>
-        <option value="oldest">Oldest first</option>
+        {(owners ? SORTS : SORTS.slice(0, 2)).map((o) => (
+          <option key={o.id} value={o.id}>
+            {o.label}
+          </option>
+        ))}
       </select>
+      {params.tag && (
+        <button onClick={() => push({ tag: "" })} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-forest/[0.06] px-3 text-[12.5px] font-semibold text-forest hover:bg-forest/10" aria-label={`Remove tag filter ${params.tag}`}>
+          #{params.tag} <X className="size-3.5" aria-hidden="true" />
+        </button>
+      )}
+      {["status", "owner", "priority", "follow", "tag", "q", "sort"].some((k) => params[k]) && (
+        <button
+          onClick={() => {
+            setQ("");
+            push({ status: "", owner: "", priority: "", follow: "", tag: "", q: "", sort: "" });
+          }}
+          className="h-9 rounded-full px-3 text-[12.5px] font-semibold text-forest/55 hover:bg-soft hover:text-forest"
+        >
+          Clear filters
+        </button>
+      )}
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import clsx from "clsx";
 import {
   Bell,
+  CalendarClock,
   ExternalLink,
   Plug,
   Inbox,
@@ -13,8 +14,6 @@ import {
   LogOut,
   MailPlus,
   Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
   Search,
   Settings,
   Sparkles,
@@ -25,7 +24,7 @@ import {
 import { LogoMark } from "@/components/Logo";
 import { logout } from "@/app/admin/actions";
 import { INTENT_META } from "@/lib/admin/metrics";
-import { timeAgo } from "./format";
+import { fmtShortDate, timeAgo } from "./format";
 
 const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
@@ -91,7 +90,7 @@ function NavLink({ item, collapsed, counts, onNavigate }) {
   );
 }
 
-function Sidebar({ collapsed, setCollapsed, counts, onNavigate, mobile }) {
+function Sidebar({ collapsed, counts, onNavigate, mobile }) {
   return (
     <div className="flex h-full flex-col">
       <div className={clsx("flex h-16 items-center", collapsed ? "justify-center" : "justify-between px-5")}>
@@ -104,16 +103,10 @@ function Sidebar({ collapsed, setCollapsed, counts, onNavigate, mobile }) {
             </span>
           )}
         </Link>
-        {mobile ? (
+        {mobile && (
           <button onClick={onNavigate} className="grid size-8 place-items-center rounded-lg text-forest/60 hover:bg-forest/5" aria-label="Close menu">
             <X className="size-4" />
           </button>
-        ) : (
-          !collapsed && (
-            <button onClick={() => setCollapsed(true)} className="grid size-8 place-items-center rounded-lg text-forest/50 hover:bg-forest/5 hover:text-forest" aria-label="Collapse sidebar">
-              <PanelLeftClose className="size-4" />
-            </button>
-          )
         )}
       </div>
 
@@ -138,15 +131,7 @@ function Sidebar({ collapsed, setCollapsed, counts, onNavigate, mobile }) {
         </a>
 
         <div className="mt-auto pb-4">
-          {collapsed ? (
-            <button
-              onClick={() => setCollapsed(false)}
-              className="mx-auto mt-4 grid size-10 place-items-center rounded-xl text-forest/50 hover:bg-forest/5 hover:text-forest"
-              aria-label="Expand sidebar"
-            >
-              <PanelLeftOpen className="size-4" />
-            </button>
-          ) : (
+          {collapsed ? null : (
             <div className="relative mt-6 overflow-hidden rounded-2xl bg-gradient-to-br from-forest to-ink p-4 text-soft">
               <div className="grid-lines pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
               <div className="relative">
@@ -157,6 +142,12 @@ function Sidebar({ collapsed, setCollapsed, counts, onNavigate, mobile }) {
                 <p className="mt-1 text-xs leading-relaxed text-soft/65">
                   {counts.total > 0 ? `${counts.total} ${counts.total === 1 ? "enquiry is" : "enquiries are"} waiting for a first reply.` : "Every enquiry has a reply logged. Nice work."}
                 </p>
+                {counts.due > 0 && (
+                  <Link href="/admin/enquiries?follow=due&sort=followup" onClick={onNavigate} className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-orange-soft hover:underline">
+                    <CalendarClock className="size-3.5" aria-hidden="true" />
+                    {counts.due} {counts.due === 1 ? "follow-up is" : "follow-ups are"} due
+                  </Link>
+                )}
                 <Link
                   href="/admin/enquiries?status=new"
                   onClick={onNavigate}
@@ -170,6 +161,28 @@ function Sidebar({ collapsed, setCollapsed, counts, onNavigate, mobile }) {
         </div>
       </nav>
     </div>
+  );
+}
+
+// Slim tab on the sidebar edge, vertically centred. The arrow turns to show which way the
+// sidebar will move; a label slides out on hover or keyboard focus.
+function SidebarToggle({ collapsed, onToggle }) {
+  const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
+  return (
+    <button
+      onClick={onToggle}
+      aria-label={label}
+      aria-expanded={!collapsed}
+      className="group/edge absolute top-1/2 -right-3 z-40 flex h-14 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-forest text-soft shadow-[0_10px_24px_-8px_rgb(1_28_19/0.6),inset_0_1px_0_rgb(255_255_255/0.12)] ring-[3px] ring-[#f3f4f1] transition-[background-color,width,right,box-shadow] duration-200 ease-out hover:-right-4 hover:w-8 hover:bg-orange hover:text-ink focus-visible:-right-4 focus-visible:w-8 focus-visible:bg-orange focus-visible:text-ink focus-visible:outline-none active:scale-95"
+    >
+      <svg viewBox="0 0 24 24" className={clsx("size-4 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]", collapsed ? "rotate-0" : "rotate-180")} aria-hidden="true">
+        <path d="M9 5.5 15.5 12 9 18.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <span className="pointer-events-none absolute left-full ml-3 flex translate-x-[-6px] items-center gap-2 rounded-lg bg-ink px-2.5 py-1.5 text-[12px] font-semibold whitespace-nowrap text-soft opacity-0 shadow-lg transition-all duration-150 group-hover/edge:translate-x-0 group-hover/edge:opacity-100 group-focus-visible/edge:translate-x-0 group-focus-visible/edge:opacity-100">
+        {label}
+        <kbd className="rounded border border-soft/20 bg-soft/10 px-1 font-sans text-[10.5px] text-soft/75">⌘B</kbd>
+      </span>
+    </button>
   );
 }
 
@@ -189,47 +202,89 @@ function useClickAway(open, setOpen) {
   return ref;
 }
 
-function Notifications({ items, total }) {
+function NotificationRow({ e, detail, onClick }) {
+  return (
+    <li>
+      <Link href={`/admin/enquiries/${e.id}`} onClick={onClick} className="flex gap-3 px-4 py-3 hover:bg-soft">
+        <span className="mt-1.5 size-2 shrink-0 rounded-[3px]" style={{ background: INTENT_META[e.intent]?.color }} aria-hidden="true" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[13px] font-semibold text-forest">{e.company || e.fullName}</span>
+          <span className="block truncate text-xs text-forest/55">{detail}</span>
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+function Notifications({ items, dueItems, total, due, today }) {
   const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState("new");
   const ref = useClickAway(open, setOpen);
+  const close = () => setOpen(false);
+  const all = total + due;
+  const tabs = [
+    { id: "new", label: "Awaiting reply", count: total },
+    { id: "due", label: "Follow-ups due", count: due },
+  ];
+  const list = tab === "new" ? items : dueItems;
   return (
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen(!open)}
         className="relative grid size-10 place-items-center rounded-full border border-line bg-white text-forest/70 transition-colors hover:text-forest"
-        aria-label={`Notifications, ${total} new`}
+        aria-label={`Notifications: ${total} awaiting reply, ${due} follow-ups due`}
         aria-expanded={open}
       >
         <Bell className="size-[18px]" />
-        {total > 0 && <span className="absolute top-2 right-2.5 size-2 rounded-full bg-orange ring-2 ring-white" aria-hidden="true" />}
+        {all > 0 && <span className={clsx("absolute top-2 right-2.5 size-2 rounded-full ring-2 ring-white", due > 0 ? "bg-[#b42318]" : "bg-orange")} aria-hidden="true" />}
       </button>
       {open && (
-        <div className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-line bg-white shadow-[0_24px_48px_-16px_rgb(1_28_19/0.25)]">
-          <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <p className="text-sm font-bold text-forest">Awaiting reply</p>
-            <span className="rounded-full bg-orange/12 px-2 py-0.5 text-[11px] font-bold text-orange-deep">{total} new</span>
+        <div className="absolute right-0 z-40 mt-2 w-[min(23rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-line bg-white shadow-[0_24px_48px_-16px_rgb(1_28_19/0.25)]">
+          <div className="flex gap-1 border-b border-line p-1.5" role="tablist" aria-label="Notifications">
+            {tabs.map((t) => (
+              <button
+                key={t.id}
+                role="tab"
+                aria-selected={tab === t.id}
+                onClick={() => setTab(t.id)}
+                className={clsx("flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[12.5px] font-bold", tab === t.id ? "bg-forest text-soft" : "text-forest/60 hover:bg-soft")}
+              >
+                {t.label}
+                <span className={clsx("rounded-full px-1.5 text-[10.5px] tabular-nums", tab === t.id ? "bg-orange text-ink" : "bg-forest/[0.07]")}>{t.count}</span>
+              </button>
+            ))}
           </div>
-          {items.length ? (
+          {list.length ? (
             <ul className="max-h-80 overflow-y-auto">
-              {items.map((e) => (
-                <li key={e.id}>
-                  <Link href={`/admin/enquiries/${e.id}`} onClick={() => setOpen(false)} className="flex gap-3 px-4 py-3 hover:bg-soft">
-                    <span className="mt-1.5 size-2 shrink-0 rounded-[3px]" style={{ background: INTENT_META[e.intent]?.color }} aria-hidden="true" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] font-semibold text-forest">{e.company || e.fullName}</span>
-                      <span className="block truncate text-xs text-forest/55">
-                        {INTENT_META[e.intent]?.label} · {timeAgo(e.createdAt)}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
+              {list.map((e) =>
+                tab === "new" ? (
+                  <NotificationRow key={e.id} e={e} onClick={close} detail={`${INTENT_META[e.intent]?.label} · ${timeAgo(e.createdAt)}`} />
+                ) : (
+                  <NotificationRow
+                    key={e.id}
+                    e={e}
+                    onClick={close}
+                    detail={
+                      <>
+                        <span className={e.followUpOn < today ? "font-semibold text-[#b42318]" : "font-semibold text-orange-deep"}>
+                          {e.followUpOn < today ? `Overdue since ${fmtShortDate(`${e.followUpOn}T12:00:00Z`)}` : "Due today"}
+                        </span>
+                        {e.owner ? ` · ${e.owner}` : " · Unassigned"}
+                      </>
+                    }
+                  />
+                ),
+              )}
             </ul>
           ) : (
-            <p className="px-4 py-8 text-center text-sm text-forest/55">You&apos;re all caught up.</p>
+            <p className="px-4 py-8 text-center text-sm text-forest/55">{tab === "new" ? "You're all caught up." : "No follow-ups due today."}</p>
           )}
-          <Link href="/admin/enquiries?status=new" onClick={() => setOpen(false)} className="block border-t border-line px-4 py-3 text-center text-[13px] font-bold text-forest hover:bg-soft">
-            View all new enquiries
+          <Link
+            href={tab === "new" ? "/admin/enquiries?status=new" : "/admin/enquiries?follow=due&sort=followup"}
+            onClick={close}
+            className="block border-t border-line px-4 py-3 text-center text-[13px] font-bold text-forest hover:bg-soft"
+          >
+            {tab === "new" ? "View all new enquiries" : "View all follow-ups due"}
           </Link>
         </div>
       )}
@@ -298,8 +353,8 @@ function SearchBox() {
         ref={ref}
         name="q"
         type="search"
-        placeholder="Search enquiries…"
-        aria-label="Search enquiries by name, company or email"
+        placeholder="Search enquiries, owners, tags…"
+        aria-label="Search enquiries by name, company, email, owner or tag"
         className="h-10 w-full rounded-full border border-line bg-white pr-14 pl-10 text-[13px] text-forest outline-none placeholder:text-forest/40 focus:border-forest/30 focus:ring-4 focus:ring-forest/[0.06]"
       />
       <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded-md border border-line bg-soft px-1.5 py-0.5 font-sans text-[10.5px] font-semibold text-forest/45 sm:block">
@@ -309,11 +364,21 @@ function SearchBox() {
   );
 }
 
-export default function AdminShell({ counts, newItems, children }) {
+export default function AdminShell({ counts, newItems, dueItems = [], today, children }) {
   const [collapsed, setCollapsed] = usePersisted("vga-admin:sidebar-collapsed", false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   useEffect(() => setMobileOpen(false), [pathname]);
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "b" && !e.target.closest?.("input,textarea,select,[contenteditable]")) {
+        e.preventDefault();
+        setCollapsed(!collapsed);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [collapsed, setCollapsed]);
 
   return (
     <div className="min-h-dvh bg-[#f3f4f1] text-forest">
@@ -323,7 +388,8 @@ export default function AdminShell({ counts, newItems, children }) {
           collapsed ? "w-[76px]" : "w-[264px]",
         )}
       >
-        <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} counts={counts} />
+        <Sidebar collapsed={collapsed} counts={counts} />
+        <SidebarToggle collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} />
       </aside>
 
       {mobileOpen && (
@@ -343,7 +409,7 @@ export default function AdminShell({ counts, newItems, children }) {
             </button>
             <SearchBox />
             <div className="ml-auto flex items-center gap-2.5">
-              <Notifications items={newItems} total={counts.total} />
+              <Notifications items={newItems} dueItems={dueItems} total={counts.total} due={counts.due || 0} today={today} />
               <AccountMenu />
             </div>
           </div>

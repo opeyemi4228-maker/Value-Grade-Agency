@@ -4,6 +4,7 @@ import { freshDataDir } from "./helpers.js";
 
 freshDataDir();
 const { one, query } = await import("../lib/db.js");
+const { MIGRATIONS } = await import("../lib/migrations.js");
 const { addLedgerEntry, balanceCents, reservePayments, settlePayment } = await import("../lib/ledger.js");
 
 async function makeClient(email) {
@@ -13,7 +14,7 @@ const item = (cents, ccr = "CCR_1") => ({ kind: "quick_pay", campaignId: "camp_1
 
 test("migrations are recorded and re-running is a no-op", async () => {
   const applied = await query("SELECT id FROM schema_migrations ORDER BY id");
-  assert.deepEqual(applied.map((r) => r.id), [1, 2, 3]);
+  assert.deepEqual(applied.map((r) => r.id), MIGRATIONS.map((m) => m.id));
 });
 
 test("a client can't spend more than their balance", async () => {
